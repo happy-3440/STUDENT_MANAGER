@@ -21,13 +21,18 @@ import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.Map;
 
 public final class StudentActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final int PICK_DOCUMENT = 20;
+    private static final Map<String,String> LOCAL_HEADERS = Collections.singletonMap("Cache-Control", "no-store");
     private WebView web;
     private ValueCallback<Uri[]> pendingFile;
 
@@ -55,20 +60,21 @@ public final class StudentActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
-                return isLocal(url) ? asset(url.getPath()) : super.shouldInterceptRequest(view, request);
+                return isLocal(url) ? asset(url.getPath()) : null;
+            }
+            @SuppressWarnings("deprecation")
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, String address) {
+                Uri url = Uri.parse(address);
+                return isLocal(url) ? asset(url.getPath()) : null;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 if (!request.isForMainFrame()) return !isLocal(url);
-                if (isLocal(url)) {
-                    if ("/connect".equals(url.getPath())) {
-                        chooseServer("ai".equals(url.getQueryParameter("to")) ? "#assistant" : "#code");
-                        return true;
-                    }
-                    return false;
-                }
-                if ("https".equals(url.getScheme()) || "http".equals(url.getScheme())) openBrowser(url, false);
-                return true;
+                return navigate(view, url);
+            }
+            @SuppressWarnings("deprecation")
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String address) {
+                return navigate(view, Uri.parse(address));
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -84,26 +90,70 @@ public final class StudentActivity extends Activity {
                 return true;
             }
         });
-        if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+        if (state == null || web.restoreState(state) == null) openDocument(web, Uri.parse(HOME), "index.html");
     }
 
     private static boolean isLocal(Uri url) {
         return url != null && "https".equals(url.getScheme()) && HOST.equals(url.getHost()) && url.getPort() == -1;
     }
 
+    private boolean navigate(WebView view, Uri url) {
+        if (!isLocal(url)) {
+            if ("https".equals(url.getScheme()) || "http".equals(url.getScheme())) openBrowser(url, false);
+            return true;
+        }
+        String path = url.getPath();
+        if ("/connect".equals(path)) {
+            chooseServer("ai".equals(url.getQueryParameter("to")) ? "#assistant" : "#code");
+            return true;
+        }
+        if (!"/index.html".equals(path) && !"/skill-orbit/journey.html".equals(path)
+                && !"/skill-orbit/index.html".equals(path)) return false;
+        // Keep ordinary anchors inside the current page in the same document.
+        if (url.getFragment() != null && view.getUrl() != null
+                && url.buildUpon().fragment(null).build().equals(Uri.parse(view.getUrl()).buildUpon().fragment(null).build())) return false;
+        openDocument(view, url, path.substring(1));
+        return true;
+    }
+
+    private void openDocument(WebView view, Uri url, String name) {
+        // Directly supply the APK's HTML. Keep the HTTPS base and history URL so
+        // relative assets, return links and existing localStorage still work.
+        try (Reader input = new InputStreamReader(openAsset(name), StandardCharsets.UTF_8)) {
+            StringBuilder html = new StringBuilder();
+            char[] buffer = new char[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) html.append(buffer, 0, count);
+            String address = url.toString();
+            view.loadDataWithBaseURL(address, html.toString(), "text/html", "UTF-8", address);
+        } catch (IOException error) {
+            Toast.makeText(this, "This installation is missing " + name + ". Please install the latest update.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private InputStream openAsset(String name) throws IOException {
+        // The public URLs stay nested so old links and the React entry points work.
+        String prefix = "skill-orbit/";
+        return getAssets().open(name.startsWith(prefix) ? "orbit-" + name.substring(prefix.length()) : name);
+    }
+
     private WebResourceResponse asset(String path) {
         if ("/api/services".equals(path)) {
             byte[] json = "{\"github\":false,\"ai\":false,\"githubUser\":null}".getBytes(StandardCharsets.UTF_8);
-            return new WebResourceResponse("application/json", "UTF-8", new ByteArrayInputStream(json));
+            return new WebResourceResponse("application/json", "UTF-8", 200, "OK", LOCAL_HEADERS, new ByteArrayInputStream(json));
         }
         if ("/".equals(path)) path = "/index.html";
         if (path != null && path.matches("/(?:skill-orbit/)?[a-zA-Z0-9_-]+\\.(?:html|js|css|png|webmanifest)")) {
             String mime = path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css" :
                     path.endsWith(".html") ? "text/html" : path.endsWith(".png") ? "image/png" : "application/manifest+json";
-            try { return new WebResourceResponse(mime, path.endsWith(".png") ? null : "UTF-8", getAssets().open(path.substring(1))); }
+            try {
+                InputStream input = openAsset(path.substring(1));
+                return new WebResourceResponse(mime, path.endsWith(".png") ? null : "UTF-8", 200, "OK", LOCAL_HEADERS, input);
+            }
             catch (IOException ignored) { /* Return a local 404 for missing assets. */ }
         }
-        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(), null);
+        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", LOCAL_HEADERS,
+                new ByteArrayInputStream("Missing local asset".getBytes(StandardCharsets.UTF_8)));
     }
 
     private void chooseServer(String section) {

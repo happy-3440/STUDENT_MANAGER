@@ -13,7 +13,7 @@ $res = Join-Path $stage 'res/drawable-nodpi'
 $assets = Join-Path $stage 'assets'
 $classes = Join-Path $stage 'classes'
 $dex = Join-Path $stage 'dex'
-New-Item -ItemType Directory -Path $res,(Join-Path $assets 'skill-orbit'),$classes,$dex | Out-Null
+New-Item -ItemType Directory -Path $res,$assets,$classes,$dex | Out-Null
 function RunTool([string]$bin, [array]$arguments) {
     & $bin @arguments
     if ($LASTEXITCODE -ne 0) { throw "$([IO.Path]::GetFileName($bin)) failed with exit code $LASTEXITCODE" }
@@ -28,7 +28,7 @@ foreach ($name in 'index.html','student.css','student.js','manifest.webmanifest'
     Copy-Item -LiteralPath (Join-Path $site $name) -Destination $assets
 }
 foreach ($name in 'index.html','start.js','curriculum.js','curriculum.css','phone.css','journey.html','journey.js','journey.css') {
-    Copy-Item -LiteralPath (Join-Path $site "skill-orbit/$name") -Destination (Join-Path $assets 'skill-orbit')
+    Copy-Item -LiteralPath (Join-Path $site "skill-orbit/$name") -Destination (Join-Path $assets "orbit-$name")
 }
 
 # Add native connection controls to the bundled copy only. Keep the WebView free of server credentials.
