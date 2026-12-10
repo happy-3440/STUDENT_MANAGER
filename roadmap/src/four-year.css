@@ -1,0 +1,26 @@
+.yr-journey{margin:0 0 48px;padding:clamp(18px,3vw,36px);color:#e8f4f1;background:#142931;border:1px solid #37515b;border-radius:18px;scroll-margin-top:16px}
+.yr-heading,.yr-detail-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.yr-journey h2,.yr-journey h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.035em;margin:0}
+.yr-heading h2{font-size:clamp(26px,3.5vw,42px)}.yr-journey p{line-height:1.65;color:#bfd2d4;font-size:14px;margin:7px 0 0}
+.yr-total{min-width:145px;display:grid;gap:3px;font-size:12px;color:#c9dad8}.yr-total strong{font-size:21px;color:#d4f5e8}
+.yr-total progress{width:100%;height:7px;accent-color:#8ceac5}
+.yr-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-top:21px;border:1px solid #38525b;border-radius:14px;overflow:hidden}
+.yr-chart{position:relative;isolation:isolate;min-height:325px;perspective:680px;container-type:inline-size;background-color:#0d1c29;background-image:radial-gradient(ellipse at center,#37626d55,transparent 65%),radial-gradient(1px 1px at 23px 31px,#9ab5bb 82%,transparent),radial-gradient(1px 1px at 7px 9px,#57818d 80%,transparent);background-size:auto,79px 97px,53px 71px}
+.yr-chart,.yr-chart *{box-sizing:border-box}
+.yr-field,.yr-system,.yr-carrier{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.yr-field,.yr-system{--radius:clamp(65px,31cqw,168px);transform:rotateX(-22deg)}
+.yr-ring{position:absolute;width:calc(var(--radius)*2);height:calc(var(--radius)*2);border:2px solid #729ba3;border-radius:50%;transform:translate(-50%,-50%) rotateX(90deg);box-shadow:0 0 0 10px #69b5bf12,0 0 0 11px #729ba335}
+.yr-core{width:25px;height:25px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 28%,white,#c8f2f1 25%,#5099ae 60%,#15364b);box-shadow:0 0 21px #98e6f570,0 0 58px #73cbd840}
+.yr-system{transform:rotateX(-22deg) rotateY(calc(0deg - var(--yr-angle)))}
+.yr-carrier{left:0;top:0;transform:rotateY(var(--yr-node)) translateZ(var(--radius))}
+.yr-world{position:absolute;display:grid;justify-items:center;align-content:start;gap:6px;width:82px;min-height:70px;left:-41px;top:-16px;border:0;background:transparent;color:#dcebea;padding:0;transform:rotateY(calc(var(--yr-angle) - var(--yr-node))) rotateX(22deg);cursor:pointer}
+.yr-planet{display:block;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 28% 22%,#fff,var(--yr-color) 25%,#2f5261 76%,#122033);box-shadow:0 0 13px color-mix(in srgb,var(--yr-color) 35%,transparent)}
+.yr-world[aria-pressed=true] .yr-planet{outline:2px solid var(--yr-color);outline-offset:4px}.yr-world:hover .yr-planet{scale:1.12}
+.yr-name{font:600 11px system-ui;background:#101f2ce8;border-radius:12px;padding:3px 7px}.yr-detail{background:#1c333b;padding:clamp(16px,2vw,28px)}.yr-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.yr-selector button{font:600 12px system-ui;padding:9px 2px;border-radius:6px;border:1px solid #49636c;background:#162a33;color:#c9dadc;min-height:38px}.yr-selector button[aria-pressed=true]{background:var(--yr-color);border-color:var(--yr-color);color:#112820}
+.yr-detail-head{margin-top:21px}.yr-detail-head h3{font-size:26px}.yr-detail-head span{font:600 13px system-ui;color:var(--yr-color)}
+.yr-checks{margin:14px 0}.yr-task{border-top:1px solid #3b5359}.yr-task label,.yr-task a{display:flex;align-items:center;gap:10px;color:#e2ece9;font:400 13px/1.5 system-ui;padding:10px 0;min-height:44px;cursor:pointer}
+.yr-task input{flex:none;width:18px;height:18px;accent-color:var(--yr-color);margin:0}.yr-task a span{width:18px;text-align:center}.yr-task a small{margin-left:auto}.yr-status{color:#adbfbe;font-size:11px}
+@media(prefers-reduced-motion:no-preference){.yr-system,.yr-world{transition:transform .85s cubic-bezier(.22,.78,.16,1)}.yr-panel{animation:yr-enter .3s ease-out}.yr-planet{transition:scale .2s,outline-offset .2s}@keyframes yr-enter{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}}
+@media(max-width:800px){.yr-layout{grid-template-columns:1fr}.yr-chart{min-height:250px}}
+@media(max-width:500px){.yr-heading{align-items:flex-start;flex-direction:column}.yr-total{width:100%;grid-template-columns:auto 1fr;align-items:baseline;column-gap:8px}.yr-total progress{grid-column:1/-1}}

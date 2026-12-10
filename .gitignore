@@ -26,3 +26,10 @@ infrastructure/.env
 # OS
 .DS_Store
 Thumbs.db
+
+# Android release output and private signing material
+*.apk
+*.p12
+*.jks
+*.dpapi
+node_modules/

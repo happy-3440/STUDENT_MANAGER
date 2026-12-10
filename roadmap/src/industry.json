@@ -1,0 +1,347 @@
+{
+  "frontend": [
+    {
+      "skill": "Build a keyboard-accessible signup form",
+      "assignment": "A designer hands you a signup screen. Give each control a label, retain the typed values on error, and make the layout work at phone width.",
+      "material": "W3C · Forms tutorial",
+      "url": "https://www.w3.org/WAI/tutorials/forms/",
+      "checkpoint": "Submit using only a keyboard. A missing email should produce a message that identifies the field."
+    },
+    {
+      "skill": "Handle an unreliable API",
+      "assignment": "Show loading, empty, success and failure states in a course search. Let a student retry after a failed request.",
+      "material": "MDN · Using Fetch",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+      "checkpoint": "Demonstrate all four states with sample responses, including an HTTP error."
+    },
+    {
+      "skill": "Test a user journey",
+      "assignment": "Write a browser test for searching courses and opening a result. Locate controls by their visible labels.",
+      "material": "Playwright · Writing tests",
+      "url": "https://playwright.dev/docs/writing-tests",
+      "checkpoint": "A teammate can run the test and see it fail when the result link is broken."
+    }
+  ],
+  "backend": [
+    {
+      "skill": "Design a small HTTP API",
+      "assignment": "Define the requests, responses and validation rules for creating and reading a booking. Use FastAPI as one example stack.",
+      "material": "FastAPI · First steps",
+      "url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+      "checkpoint": "Share example requests for a valid booking, a missing field and an unknown ID."
+    },
+    {
+      "skill": "Protect data integrity",
+      "assignment": "Store bookings in SQL. Use a transaction and a uniqueness constraint to prevent two bookings for the same seat.",
+      "material": "PostgreSQL · Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+      "checkpoint": "Two attempts to reserve one seat leave exactly one booking in the database."
+    },
+    {
+      "skill": "Test the API contract",
+      "assignment": "Use an isolated test database. Cover success, invalid input, a duplicate booking and missing data.",
+      "material": "FastAPI · Testing",
+      "url": "https://fastapi.tiangolo.com/tutorial/testing/",
+      "checkpoint": "A teammate can run the suite twice with identical results and no manual cleanup."
+    }
+  ],
+  "fullstack": [
+    {
+      "skill": "Build a complete form flow",
+      "assignment": "Create an event registration screen with validation, editing and a confirmation state.",
+      "material": "React · Reacting to input with state",
+      "url": "https://react.dev/learn/reacting-to-input-with-state",
+      "checkpoint": "A student can correct an invalid entry without losing their other answers."
+    },
+    {
+      "skill": "Connect UI, service and database",
+      "assignment": "Give the registration form a documented API. Validate on the server and persist registrations with a stable ID.",
+      "material": "FastAPI · SQL databases",
+      "url": "https://fastapi.tiangolo.com/tutorial/sql-databases/",
+      "checkpoint": "Refresh the page and retrieve a saved registration by ID."
+    },
+    {
+      "skill": "Ship a reproducible release",
+      "assignment": "Package the app, document its configuration and run a smoke test of the registration flow after starting it.",
+      "material": "Docker · Get started",
+      "url": "https://docs.docker.com/get-started/",
+      "checkpoint": "Someone following the README can start the service and complete one registration."
+    }
+  ],
+  "data": [
+    {
+      "skill": "Define a metric with SQL",
+      "assignment": "A club wants to understand attendance. Specify the denominator, join event and attendance tables, and handle repeat sign-ins.",
+      "material": "SQLBolt · Interactive SQL lessons",
+      "url": "https://sqlbolt.com/",
+      "checkpoint": "Manually verify the attendance rate for one event against your query."
+    },
+    {
+      "skill": "Clean messy records",
+      "assignment": "Load a small dataset, inspect missing dates, normalise categories and document how duplicates are handled.",
+      "material": "pandas · Introductory tutorials",
+      "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/",
+      "checkpoint": "Deliver a repeatable notebook with before-and-after row counts and reasons for each change."
+    },
+    {
+      "skill": "Communicate a decision",
+      "assignment": "Build a dashboard that answers one question about attendance. Add filters, clearly labelled totals and a note on data limitations.",
+      "material": "Microsoft Learn · Power BI training",
+      "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi",
+      "checkpoint": "Present one decision the data supports and one question it cannot answer."
+    }
+  ],
+  "ml": [
+    {
+      "skill": "Create an honest baseline",
+      "assignment": "Choose a prediction target and hold out test data before fitting transformations. Compare against a simple baseline.",
+      "material": "scikit-learn · Common pitfalls",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+      "checkpoint": "Explain which columns might reveal the answer and how you avoided data leakage."
+    },
+    {
+      "skill": "Evaluate the cost of errors",
+      "assignment": "Train a classifier and inspect false positives and false negatives. Choose a metric that matches the intended use.",
+      "material": "scikit-learn · Model evaluation",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+      "checkpoint": "Show a confusion matrix and explain two mistakes using held-out examples."
+    },
+    {
+      "skill": "Package a reproducible model",
+      "assignment": "Save the model and preprocessing together. Record package versions, input format and an example prediction.",
+      "material": "scikit-learn · Model persistence",
+      "url": "https://scikit-learn.org/stable/model_persistence.html",
+      "checkpoint": "Reload your own saved model in a fresh process and reproduce the example output."
+    }
+  ],
+  "ai": [
+    {
+      "skill": "Specify what a good answer looks like",
+      "assignment": "For a study assistant, write example questions, desired formats and cases where the material is insufficient.",
+      "material": "Hugging Face · LLM course",
+      "url": "https://huggingface.co/learn/llm-course/chapter1/1",
+      "checkpoint": "Build a small evaluation set before changing prompts. Keep a few questions aside for the final comparison."
+    },
+    {
+      "skill": "Retrieve evidence for an answer",
+      "assignment": "Split your own notes into passages, embed them and rank matches for a question. Inspect the passages before generating an answer.",
+      "material": "Sentence Transformers · Semantic search",
+      "url": "https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html",
+      "checkpoint": "For five questions, record whether the expected passage appears among the top three results."
+    },
+    {
+      "skill": "Evaluate answers and latency",
+      "assignment": "Compare two versions using the same questions. Track supported answers, missing evidence, response time and examples of failure.",
+      "material": "Hugging Face · Evaluate quick tour",
+      "url": "https://huggingface.co/docs/evaluate/a_quick_tour",
+      "checkpoint": "Publish a small results table and one concrete trade-off you would discuss before release."
+    }
+  ],
+  "data-engineering": [
+    {
+      "skill": "Design a repeatable transformation",
+      "assignment": "Map raw event records to clean tables. Define column types and how to handle duplicate or missing IDs.",
+      "material": "DuckDB · SQL introduction",
+      "url": "https://duckdb.org/docs/stable/sql/introduction",
+      "checkpoint": "Running the transformation twice produces the same totals."
+    },
+    {
+      "skill": "Schedule and recover a pipeline",
+      "assignment": "Separate ingestion, validation and reporting into dependent tasks. Decide which failures are safe to retry.",
+      "material": "Apache Airflow · Tutorials",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/index.html",
+      "checkpoint": "Simulate a missing input file. Restore it and rerun without duplicating records."
+    },
+    {
+      "skill": "Measure a larger batch job",
+      "assignment": "Use Spark SQL to aggregate events by date. Inspect the execution plan before increasing resources.",
+      "material": "Apache Spark · SQL guide",
+      "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+      "checkpoint": "Reconcile a sample of Spark totals with your small SQL implementation."
+    }
+  ],
+  "devops": [
+    {
+      "skill": "Make builds repeatable",
+      "assignment": "Put build and test commands under version control. Use a workflow that runs when a change is proposed.",
+      "material": "GitHub Docs · Understanding GitHub Actions",
+      "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
+      "checkpoint": "Show a passing run and a failing run with a clear test error."
+    },
+    {
+      "skill": "Package one service",
+      "assignment": "Build a container for a small app, configure its port and document how to run it locally.",
+      "material": "Docker · Workshop",
+      "url": "https://docs.docker.com/get-started/workshop/",
+      "checkpoint": "A teammate can run the image and reach its health endpoint."
+    },
+    {
+      "skill": "Practise release recovery",
+      "assignment": "Define a health signal, identify the last working version and rehearse a rollback using a local service.",
+      "material": "DORA · Continuous delivery",
+      "url": "https://dora.dev/capabilities/continuous-delivery/",
+      "checkpoint": "Deliver a runbook showing the failure signal, rollback steps and evidence that the service recovered."
+    }
+  ],
+  "security": [
+    {
+      "skill": "Review account permissions",
+      "assignment": "Given a fictional school portal, map student, teacher and admin roles to the minimum actions each needs.",
+      "material": "OWASP · Authorization cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "checkpoint": "Deliver an access matrix and a checklist of expected allow and deny decisions."
+    },
+    {
+      "skill": "Design useful audit logs",
+      "assignment": "Choose events that help a defender investigate a login issue. Include timestamps and outcomes while excluding passwords and tokens.",
+      "material": "OWASP · Logging cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "checkpoint": "Review synthetic records and explain what happened without exposing sensitive values."
+    },
+    {
+      "skill": "Triage and communicate an incident",
+      "assignment": "Build a timeline from a fictional alert and sample logs. Separate confirmed facts from questions for the incident lead.",
+      "material": "NIST · Incident response recommendations",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "checkpoint": "Hand in a one-page incident note with scope, evidence, owner and next defensive action."
+    }
+  ],
+  "mobile": [
+    {
+      "skill": "Implement a usable screen",
+      "assignment": "Choose Android as a practice stack. Build a list and detail screen with touch targets and clear navigation.",
+      "material": "Android Developers · Compose basics",
+      "url": "https://developer.android.com/codelabs/jetpack-compose-basics",
+      "checkpoint": "Complete the same task on two screen sizes without clipping labels."
+    },
+    {
+      "skill": "Keep data available offline",
+      "assignment": "Cache saved tasks on-device and decide how to show stale data when the network drops.",
+      "material": "Android Developers · Offline-first apps",
+      "url": "https://developer.android.com/topic/architecture/data-layer/offline-first",
+      "checkpoint": "Switch to airplane mode, reopen the app and read the last saved task list."
+    },
+    {
+      "skill": "Test lifecycle changes",
+      "assignment": "Test navigation and state restoration when the screen rotates or the activity is recreated.",
+      "material": "Android Developers · Testing fundamentals",
+      "url": "https://developer.android.com/training/testing/fundamentals",
+      "checkpoint": "Provide a test run and a short reproduction note for one bug you fixed."
+    }
+  ],
+  "games": [
+    {
+      "skill": "Prototype a playable loop",
+      "assignment": "Use one engine to implement input, movement, scoring and restart. Keep the first level short.",
+      "material": "Godot · Your first 2D game",
+      "url": "https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html",
+      "checkpoint": "A new player can start, lose and restart without instructions from you."
+    },
+    {
+      "skill": "Separate game systems",
+      "assignment": "Use scenes for the player, obstacles and interface. Keep score updates independent of movement code.",
+      "material": "Godot · Scenes and nodes",
+      "url": "https://docs.godotengine.org/en/stable/getting_started/step_by_step/nodes_and_scenes.html",
+      "checkpoint": "Replace an obstacle scene without changing the scoring system."
+    },
+    {
+      "skill": "Profile a slow scene",
+      "assignment": "Record frame times in a busy section, identify the costly operation and compare the same scene after one change.",
+      "material": "Godot · The profiler",
+      "url": "https://docs.godotengine.org/en/stable/tutorials/scripting/debug/the_profiler.html",
+      "checkpoint": "Submit a playable build and before-and-after timings for the same test scene."
+    }
+  ],
+  "iot": [
+    {
+      "skill": "Read a sensor reliably",
+      "assignment": "Use a simulator or a beginner board to sample a sensor at fixed intervals. Document units and plausible ranges.",
+      "material": "Arduino · Built-in examples",
+      "url": "https://docs.arduino.cc/built-in-examples/",
+      "checkpoint": "Log ten samples and demonstrate how your program flags a missing reading."
+    },
+    {
+      "skill": "Design device messages",
+      "assignment": "Publish timestamped readings to a local MQTT broker. Decide how a subscriber recognises stale and duplicate messages.",
+      "material": "MQTT · Getting started",
+      "url": "https://mqtt.org/getting-started/",
+      "checkpoint": "A subscriber displays the latest valid reading and its age."
+    },
+    {
+      "skill": "Handle interruptions",
+      "assignment": "Separate collecting readings from sending them. Test startup, disconnected operation and reconnection.",
+      "material": "MicroPython · ESP32 quick reference",
+      "url": "https://docs.micropython.org/en/latest/esp32/quickref.html",
+      "checkpoint": "Deliver a wiring or simulator diagram and a log from a disconnect-and-reconnect test."
+    }
+  ],
+  "blockchain": [
+    {
+      "skill": "Model shared state",
+      "assignment": "Define a small voting contract with clear roles and rules for when a vote is allowed. Use a local development network.",
+      "material": "Ethereum · Smart contracts",
+      "url": "https://ethereum.org/en/developers/docs/smart-contracts/",
+      "checkpoint": "Write a table showing valid and invalid state changes."
+    },
+    {
+      "skill": "Test contract behaviour",
+      "assignment": "Write Solidity tests for the normal voting flow, repeat votes and closing a ballot.",
+      "material": "Foundry Book · Writing tests",
+      "url": "https://getfoundry.sh/forge/writing-tests",
+      "checkpoint": "A test demonstrates that one account cannot vote twice in the same ballot."
+    },
+    {
+      "skill": "Connect a readable interface",
+      "assignment": "Show ballot state and transaction results in a simple interface using local test accounts.",
+      "material": "Ethereum · JavaScript APIs",
+      "url": "https://ethereum.org/en/developers/docs/apis/javascript/",
+      "checkpoint": "Demonstrate pending, confirmed and rejected actions with simulated assets."
+    }
+  ],
+  "qa": [
+    {
+      "skill": "Turn a requirement into tests",
+      "assignment": "Write acceptance cases for a booking form. Include boundary dates, invalid input and a duplicate submission.",
+      "material": "ISTQB · Foundation Level syllabus",
+      "url": "https://www.istqb.org/certifications/certified-tester-foundation-level",
+      "checkpoint": "Deliver a test matrix and one bug report with steps, expected behaviour and actual behaviour."
+    },
+    {
+      "skill": "Automate a stable regression test",
+      "assignment": "Automate the highest-risk booking flow using isolated data and user-facing locators.",
+      "material": "Playwright · Best practices",
+      "url": "https://playwright.dev/docs/best-practices",
+      "checkpoint": "Run the same test three times without manually resetting the application."
+    },
+    {
+      "skill": "Diagnose a failed run",
+      "assignment": "Capture a browser trace in CI and use its timeline to identify the step that failed.",
+      "material": "Playwright · Trace viewer",
+      "url": "https://playwright.dev/docs/trace-viewer",
+      "checkpoint": "Attach a trace and an explanation a developer could use to reproduce the failure."
+    }
+  ],
+  "ux": [
+    {
+      "skill": "Research an actual task",
+      "assignment": "Ask volunteers how they currently find a class or deadline. Use open questions and anonymise notes.",
+      "material": "GOV.UK Service Manual · In-depth interviews",
+      "url": "https://www.gov.uk/service-manual/user-research/using-in-depth-interviews",
+      "checkpoint": "Show a common difficulty supported by observations from two sessions."
+    },
+    {
+      "skill": "Prototype an accessible flow",
+      "assignment": "Create a low-fidelity study planner. Design clear labels, focus order, error messages and an accessible colour palette.",
+      "material": "W3C · Designing for accessibility",
+      "url": "https://www.w3.org/WAI/tips/designing/",
+      "checkpoint": "Provide a prototype with annotations explaining keyboard navigation and error recovery."
+    },
+    {
+      "skill": "Test a design decision",
+      "assignment": "Ask someone to complete one task without coaching. Record where they hesitate, revise that step and try again.",
+      "material": "GOV.UK Service Manual · Moderated usability testing",
+      "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing",
+      "checkpoint": "Write a case study showing the observed problem, design change and outcome."
+    }
+  ]
+}

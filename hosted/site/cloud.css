@@ -1,0 +1,4 @@
+#cloud-panel { position:fixed; z-index:65; top:max(.4rem,env(safe-area-inset-top)); right:.6rem; max-width:min(25rem,90vw); border-radius:.7rem; background:#16342f; color:#e8fff9; font:500 .82rem/1.5 system-ui,sans-serif; padding:.4rem .65rem; box-shadow:0 2px 8px #0003; }
+#cloud-panel[hidden] { display:none }
+#cloud-panel button { font:inherit; margin-left:.4rem; padding:.35rem .55rem; border-radius:.4rem; border:1px solid #92c4b6; color:inherit; background:#203e38; }
+.cloud-signin { display:block; color:inherit; margin:12px 0; text-align:center; }

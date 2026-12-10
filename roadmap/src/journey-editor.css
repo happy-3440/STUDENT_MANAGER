@@ -1,0 +1,12 @@
+.yr-toolbar,.yr-editor-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.yr-toolbar button,.yr-editor button,.yr-customize{font:600 13px system-ui;color:#dcf2e9;background:#223c46;border:1px solid #58767b;border-radius:7px;padding:9px 13px;min-height:40px}
+.yr-toolbar [aria-pressed=true],.yr-editor button[type=submit]{background:#ace0cb;color:#15362d}
+.yr-layout.yr-list-layout{grid-template-columns:minmax(0,1fr)}
+.yr-editor{display:grid;gap:13px;margin-top:19px;min-width:0}
+.yr-editor>label{display:grid;gap:5px;font-size:13px;color:#c4d7d4}
+.yr-editor input,.yr-editor select,.yr-editor textarea{box-sizing:border-box;min-width:0;width:100%;font:inherit;color:#eff8f3;background:#11272f;border:1px solid #57746f;border-radius:6px;padding:9px}
+.yr-editor fieldset{display:grid;gap:10px;min-width:0;border:1px solid #47645e;border-radius:8px}
+.yr-editor legend{padding:0 5px}.yr-edit-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.yr-editor button:disabled,.yr-selector button:disabled{opacity:.55;cursor:default}
+.yr-editor-actions{margin:0}.yr-journey .yr-next{border-left:2px solid var(--yr-color);padding-left:10px;margin-top:13px;font-size:13px;color:#e2eee7}
+.yr-status{display:block;margin-top:12px}.yr-panel h3,.yr-panel p,.yr-task{overflow-wrap:anywhere}

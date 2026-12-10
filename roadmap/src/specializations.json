@@ -1,0 +1,392 @@
+{
+  "frontend": [
+    {
+      "name": "Accessible interfaces",
+      "fit": "Choose this if you want more people to be able to use a website.",
+      "steps": [
+        "Build a semantic form",
+        "Associate labels and error messages with inputs",
+        "Test submission using only the keyboard"
+      ],
+      "project": "A registration form that keeps valid answers after an error.",
+      "label": "W3C · Forms tutorial",
+      "url": "https://www.w3.org/WAI/tutorials/forms/"
+    },
+    {
+      "name": "React application development",
+      "fit": "Choose this if you enjoy making interfaces respond to people.",
+      "steps": [
+        "Split a screen into components",
+        "Model its loading, success and error states",
+        "Connect it to a small dataset"
+      ],
+      "project": "A searchable course catalogue with an empty state and a working retry button.",
+      "label": "React · Thinking in React",
+      "url": "https://react.dev/learn/thinking-in-react"
+    }
+  ],
+  "backend": [
+    {
+      "name": "Python API development",
+      "fit": "For students who enjoy designing how applications exchange data.",
+      "steps": [
+        "Define one request and response",
+        "Validate incoming fields in FastAPI",
+        "Test success and error responses"
+      ],
+      "project": "A booking API with examples for a valid date and a missing date.",
+      "label": "FastAPI · Tutorial",
+      "url": "https://fastapi.tiangolo.com/tutorial/"
+    },
+    {
+      "name": "Relational database development",
+      "fit": "For students who like modelling relationships and enforcing rules.",
+      "steps": [
+        "Model seats and bookings as tables",
+        "Add keys and uniqueness constraints",
+        "Test concurrent updates using transactions"
+      ],
+      "project": "Two requests for the last seat leave exactly one booking.",
+      "label": "PostgreSQL · SQL tutorial",
+      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+    }
+  ],
+  "fullstack": [
+    {
+      "name": "Django web applications",
+      "fit": "For building a complete database-backed site in Python.",
+      "steps": [
+        "Model an event",
+        "Render a list and registration form",
+        "Test validation and persistence"
+      ],
+      "project": "A club events site that retrieves a registration after reloading.",
+      "label": "Django · First application",
+      "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/"
+    },
+    {
+      "name": "React full-stack applications",
+      "fit": "For students who want to use JavaScript on both sides of an app.",
+      "steps": [
+        "Learn components and routes",
+        "Fetch records on the server",
+        "Add a validated form and refresh the displayed data"
+      ],
+      "project": "A working study planner where edits survive a refresh.",
+      "label": "Next.js Learn · Dashboard app",
+      "url": "https://nextjs.org/learn/dashboard-app"
+    }
+  ],
+  "data": [
+    {
+      "name": "Business intelligence",
+      "fit": "For turning business questions into clear charts and decisions.",
+      "steps": [
+        "Define a metric and its denominator",
+        "Clean and relate two small tables",
+        "Build a filtered dashboard"
+      ],
+      "project": "An attendance dashboard whose totals match a manual calculation.",
+      "label": "Microsoft Learn · Power BI",
+      "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi"
+    },
+    {
+      "name": "Exploratory data analysis",
+      "fit": "For investigating why a pattern appears in a dataset.",
+      "steps": [
+        "Load and inspect a public dataset",
+        "Handle missing or repeated rows",
+        "Group, plot and explain a pattern"
+      ],
+      "project": "A notebook with a reproducible chart and one limitation of the analysis.",
+      "label": "pandas · Introductory tutorials",
+      "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/"
+    }
+  ],
+  "ml": [
+    {
+      "name": "Predictive modelling",
+      "fit": "For predicting a value or category from structured records.",
+      "steps": [
+        "Hold out test data",
+        "Fit a simple baseline and a second model",
+        "Compare errors on unseen examples"
+      ],
+      "project": "A price predictor with a comparison against the median price.",
+      "label": "scikit-learn · Getting started",
+      "url": "https://scikit-learn.org/stable/getting_started.html"
+    },
+    {
+      "name": "Computer vision",
+      "fit": "For teaching software to recognise patterns in images.",
+      "steps": [
+        "Prepare labelled image splits",
+        "Fine-tune a pretrained image classifier",
+        "Inspect the classes it confuses"
+      ],
+      "project": "An image classifier with five annotated mistakes from its test set.",
+      "label": "PyTorch · Transfer learning tutorial",
+      "url": "https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html"
+    }
+  ],
+  "ai": [
+    {
+      "name": "Semantic search and retrieval",
+      "fit": "For finding relevant information within a document collection.",
+      "steps": [
+        "Split your own notes into passages",
+        "Embed and rank passages",
+        "Evaluate the top results for held-out questions"
+      ],
+      "project": "A notes search tool that shows its three best matching passages.",
+      "label": "Sentence Transformers · Semantic search",
+      "url": "https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html"
+    },
+    {
+      "name": "Model evaluation",
+      "fit": "For measuring whether changes actually improve AI answers.",
+      "steps": [
+        "Write a set of questions and expected behaviours",
+        "Choose metrics and hand-review criteria",
+        "Compare two versions on the same questions"
+      ],
+      "project": "A scorecard with examples where automatic and human judgments differ.",
+      "label": "Hugging Face · Evaluate quick tour",
+      "url": "https://huggingface.co/docs/evaluate/a_quick_tour"
+    }
+  ],
+  "data-engineering": [
+    {
+      "name": "Batch processing",
+      "fit": "For transforming large sets of records into useful tables.",
+      "steps": [
+        "Read structured files",
+        "Transform and aggregate with Spark SQL",
+        "Reconcile outputs against a small known sample"
+      ],
+      "project": "A daily totals table with documented row counts and checks.",
+      "label": "Apache Spark · SQL guide",
+      "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+    },
+    {
+      "name": "Workflow orchestration",
+      "fit": "For making data jobs run reliably and in order.",
+      "steps": [
+        "Draw task dependencies",
+        "Schedule an Airflow workflow",
+        "Test a failure and safe retry"
+      ],
+      "project": "A pipeline that recovers a missing input without duplicating rows.",
+      "label": "Apache Airflow · Tutorials",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/index.html"
+    }
+  ],
+  "devops": [
+    {
+      "name": "Continuous integration",
+      "fit": "For making proposed changes easy for a team to test.",
+      "steps": [
+        "Write a repeatable test command",
+        "Run it on pull requests",
+        "Keep useful logs when it fails"
+      ],
+      "project": "A repository showing a failed check and the fix that makes it pass.",
+      "label": "GitHub Docs · Understanding Actions",
+      "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions"
+    },
+    {
+      "name": "Container operations",
+      "fit": "For packaging applications so teammates can run them consistently.",
+      "steps": [
+        "Build a local container image",
+        "Configure a service and data volume",
+        "Recreate it and check its saved data"
+      ],
+      "project": "A local two-service demo with a tested restart procedure.",
+      "label": "Docker · Container workshop",
+      "url": "https://docs.docker.com/get-started/workshop/"
+    }
+  ],
+  "security": [
+    {
+      "name": "Identity and access management",
+      "fit": "For deciding who should be able to access which records.",
+      "steps": [
+        "List roles for a fictional school portal",
+        "Map each role to the permissions it needs",
+        "Review expected allow and deny decisions"
+      ],
+      "project": "An access matrix and a review checklist for a teacher changing roles.",
+      "label": "OWASP · Authorization cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    },
+    {
+      "name": "Incident response",
+      "fit": "For investigating alerts and helping a team recover.",
+      "steps": [
+        "Read a synthetic alert and its event log",
+        "Separate known facts from assumptions",
+        "Write a timeline and recovery checklist"
+      ],
+      "project": "A one-page incident report with evidence and an owner for each follow-up.",
+      "label": "NIST · Incident response recommendations",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+    }
+  ],
+  "mobile": [
+    {
+      "name": "Native Android",
+      "fit": "For building specifically for Android devices.",
+      "steps": [
+        "Learn Kotlin basics",
+        "Create a Compose list and detail screen",
+        "Preserve state during screen rotation"
+      ],
+      "project": "An Android habit tracker that retains edits when rotated.",
+      "label": "Android Developers · Android Basics with Compose",
+      "url": "https://developer.android.com/courses/android-basics-compose/course"
+    },
+    {
+      "name": "Cross-platform Flutter",
+      "fit": "For building mobile interfaces from one Dart codebase.",
+      "steps": [
+        "Learn Dart and widgets",
+        "Add state and navigation",
+        "Test layouts on different screen sizes"
+      ],
+      "project": "A two-screen study timer with usable controls on a small display.",
+      "label": "Flutter · Learning pathway",
+      "url": "https://docs.flutter.dev/learn/pathway"
+    }
+  ],
+  "games": [
+    {
+      "name": "2D gameplay programming",
+      "fit": "For designing rules, movement and player feedback.",
+      "steps": [
+        "Implement player input",
+        "Add collisions and scoring",
+        "Build restart and playtest the first level"
+      ],
+      "project": "A short playable game a classmate can finish unaided.",
+      "label": "Godot · Your first 2D game",
+      "url": "https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html"
+    },
+    {
+      "name": "3D gameplay programming",
+      "fit": "For working with cameras, movement and spatial interactions.",
+      "steps": [
+        "Place objects in a 3D scene",
+        "Implement camera and player movement",
+        "Add collisions and a win condition"
+      ],
+      "project": "A small 3D level with a clear objective and a restart action.",
+      "label": "Godot · Your first 3D game",
+      "url": "https://docs.godotengine.org/en/stable/getting_started/first_3d_game/index.html"
+    }
+  ],
+  "iot": [
+    {
+      "name": "Embedded firmware",
+      "fit": "For writing programs that read inputs and control a device.",
+      "steps": [
+        "Read a button in a simulator or starter kit",
+        "Use a timer for regular sampling",
+        "Handle noisy or missing readings"
+      ],
+      "project": "A sensor logger with timestamps and a visible missing-reading state.",
+      "label": "Arduino · Built-in examples",
+      "url": "https://docs.arduino.cc/built-in-examples/"
+    },
+    {
+      "name": "Device telemetry",
+      "fit": "For moving measurements from a device to a dashboard.",
+      "steps": [
+        "Choose a topic and message format",
+        "Publish simulated readings to a local MQTT broker",
+        "Handle stale data after disconnects"
+      ],
+      "project": "A dashboard that shows a reading and how old it is.",
+      "label": "MQTT · Getting started",
+      "url": "https://mqtt.org/getting-started/"
+    }
+  ],
+  "blockchain": [
+    {
+      "name": "Smart contract development",
+      "fit": "For specifying rules for shared state on a local network.",
+      "steps": [
+        "Define the states of a ballot",
+        "Implement valid transitions in Solidity",
+        "Test duplicate votes and closing the ballot"
+      ],
+      "project": "A local voting demo with tests for accepted and rejected actions.",
+      "label": "Ethereum · Introduction to smart contracts",
+      "url": "https://ethereum.org/en/developers/docs/smart-contracts/"
+    },
+    {
+      "name": "Decentralised app interfaces",
+      "fit": "For translating contract state into a usable web interface.",
+      "steps": [
+        "Read state from a local test contract",
+        "Show pending and confirmed actions",
+        "Handle rejected actions with a clear message"
+      ],
+      "project": "A voting interface using simulated accounts and no real funds.",
+      "label": "Ethereum · JavaScript API libraries",
+      "url": "https://ethereum.org/en/developers/docs/apis/javascript/"
+    }
+  ],
+  "qa": [
+    {
+      "name": "Exploratory and manual testing",
+      "fit": "For examining how real users might encounter failures.",
+      "steps": [
+        "Turn a requirement into acceptance cases",
+        "Explore boundaries and unexpected inputs",
+        "Write a reproducible bug report"
+      ],
+      "project": "A booking-form test matrix and one report a teammate can reproduce.",
+      "label": "ISTQB · Foundation Level syllabus",
+      "url": "https://istqb.org/certifications/certified-tester-foundation-level/"
+    },
+    {
+      "name": "Browser test automation",
+      "fit": "For keeping important user journeys working after changes.",
+      "steps": [
+        "Choose a critical flow",
+        "Use isolated test data and accessible locators",
+        "Capture a trace for a failing run"
+      ],
+      "project": "A repeatable regression test for booking and cancelling a seat.",
+      "label": "Playwright · Writing tests",
+      "url": "https://playwright.dev/docs/writing-tests"
+    }
+  ],
+  "ux": [
+    {
+      "name": "User research",
+      "fit": "For understanding how people currently complete a task.",
+      "steps": [
+        "Define one research question",
+        "Interview consenting volunteers about recent experiences",
+        "Group observations into findings"
+      ],
+      "project": "An anonymised research summary that supports one design decision.",
+      "label": "GOV.UK · In-depth interviews",
+      "url": "https://www.gov.uk/service-manual/user-research/using-in-depth-interviews"
+    },
+    {
+      "name": "Interaction design",
+      "fit": "For improving how people move through a product.",
+      "steps": [
+        "Sketch a flow for one task",
+        "Create a clickable prototype",
+        "Watch someone use it and revise the difficult step"
+      ],
+      "project": "A before-and-after case study with the observation that prompted the change.",
+      "label": "GOV.UK · Moderated usability testing",
+      "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing"
+    }
+  ]
+}

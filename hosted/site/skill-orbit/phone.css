@@ -1,0 +1,25 @@
+body { padding-inline:env(safe-area-inset-left,0) env(safe-area-inset-right,0); padding-bottom:env(safe-area-inset-bottom,0); }
+.studio-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; background:#0f1d25; color:#c4e8df; padding:calc(4px + env(safe-area-inset-top,0px)) clamp(12px,4vw,48px) 4px; }
+.studio-bar a { display:inline-flex; align-items:center; min-height:44px; font-size:14px; font-weight:700; text-decoration:none; }
+.studio-bar span { font-size:13px; overflow-wrap:anywhere; }
+.orbit-loading { padding:18px; }
+.page :is(main, section, article, aside, form, select, input, details, .phase > div) { min-width:0; max-width:100%; }
+.page :is(p, h2, h3, h4, summary, label, a, strong) { overflow-wrap:anywhere; }
+@media(max-width:600px) {
+  .hero, .foundation-body, .section-intro, .roadmap-content, .foundation, .year-grid { grid-template-columns:minmax(0,1fr); }
+  .topbar { position:static; flex-wrap:wrap; gap:8px; }
+  .page nav { flex-wrap:wrap; }
+  .domain-picker select, .trail-select select { width:100%; }
+  .foundation-section, .domain-section, .journey { padding-inline:clamp(10px,4vw,24px); }
+  .phase { grid-template-columns:auto minmax(0,1fr); }
+  .trail-head,.trail-nav,.hero-actions,.result-heading,.leetcode-saved,.group-title { flex-wrap:wrap; }
+  .trail-stage { height:clamp(175px,43vh,320px); }
+  .trail-select { display:grid; gap:6px; }
+  .leetcode-actions { flex-wrap:wrap; }
+}
+@media(max-width:360px) {
+  .hero-illustration { display:none; }
+  .skill-row { flex-wrap:wrap; }
+  .hero h1 { font-size:clamp(2rem,11vw,2.7rem); }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }

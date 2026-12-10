@@ -1,0 +1,23 @@
+[
+ {"id":"java-syntax","title":"Java syntax","category":"Java","parents":[],"status":"todo","xp":50,"resources":[{"title":"Kunal’s Java syllabus","url":"https://github.com/kunal-kushwaha/DSA-Bootcamp-Java/blob/main/SYLLABUS.md"}],"completedDate":null,"notes":""},
+ {"id":"java-oop","title":"Object-oriented Java","category":"Java","parents":["java-syntax"],"status":"todo","xp":60,"resources":[],"completedDate":null,"notes":""},
+ {"id":"java-collections","title":"Java collections","category":"Java","parents":["java-syntax"],"status":"todo","xp":70,"resources":[],"completedDate":null,"notes":""},
+ {"id":"java-streams","title":"Streams","category":"Java","parents":["java-collections"],"status":"todo","xp":70,"resources":[],"completedDate":null,"notes":""},
+ {"id":"java-spring","title":"Spring","category":"Java","parents":["java-oop","java-streams"],"status":"todo","xp":100,"resources":[{"title":"Java roadmap","url":"https://roadmap.sh/java"}],"completedDate":null,"notes":""},
+ {"id":"python-basics","title":"Python basics","category":"Python","parents":[],"status":"todo","xp":50,"resources":[{"title":"CS50 Python","url":"https://cs50.harvard.edu/python/"}],"completedDate":null,"notes":""},
+ {"id":"python-oop","title":"Python OOP","category":"Python","parents":["python-basics"],"status":"todo","xp":60,"resources":[],"completedDate":null,"notes":""},
+ {"id":"python-libraries","title":"Python libraries","category":"Python","parents":["python-basics"],"status":"todo","xp":70,"resources":[{"title":"Python roadmap","url":"https://roadmap.sh/python"}],"completedDate":null,"notes":""},
+ {"id":"python-projects","title":"Python projects","category":"Python","parents":["python-oop","python-libraries"],"status":"todo","xp":100,"resources":[],"completedDate":null,"notes":""},
+ {"id":"dsa-arrays","title":"Arrays","category":"DSA","parents":["java-syntax"],"related":["python-basics"],"status":"todo","xp":50,"resources":[{"title":"Striver A2Z DSA sheet","url":"https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet"}],"completedDate":null,"notes":""},
+ {"id":"dsa-strings","title":"Strings","category":"DSA","parents":["dsa-arrays"],"related":["python-basics"],"status":"todo","xp":50,"resources":[],"completedDate":null,"notes":""},
+ {"id":"dsa-sorting","title":"Sorting and searching","category":"DSA","parents":["dsa-arrays"],"status":"todo","xp":70,"resources":[],"completedDate":null,"notes":""},
+ {"id":"dsa-linked","title":"Linked lists","category":"DSA","parents":["dsa-arrays"],"status":"todo","xp":70,"resources":[],"completedDate":null,"notes":""},
+ {"id":"dsa-stacks","title":"Stacks and queues","category":"DSA","parents":["dsa-linked"],"related":["java-collections"],"status":"todo","xp":70,"resources":[],"completedDate":null,"notes":""},
+ {"id":"dsa-trees","title":"Trees","category":"DSA","parents":["dsa-stacks"],"status":"todo","xp":90,"resources":[],"completedDate":null,"notes":""},
+ {"id":"dsa-graphs","title":"Graphs","category":"DSA","parents":["dsa-trees"],"status":"todo","xp":100,"resources":[],"completedDate":null,"notes":""},
+ {"id":"dsa-dp","title":"Dynamic programming","category":"DSA","parents":["dsa-sorting","dsa-trees"],"status":"todo","xp":120,"resources":[],"completedDate":null,"notes":""},
+ {"id":"extras-git","title":"Git and GitHub","category":"Extras","parents":[],"status":"todo","xp":50,"resources":[],"completedDate":null,"notes":""},
+ {"id":"extras-sql","title":"SQL","category":"Extras","parents":[],"status":"todo","xp":60,"resources":[],"completedDate":null,"notes":""},
+ {"id":"extras-project","title":"Build a project","category":"Extras","parents":["extras-git","java-syntax"],"related":["python-basics"],"status":"todo","xp":100,"resources":[],"completedDate":null,"notes":""},
+ {"id":"extras-design","title":"System design","category":"Extras","parents":["extras-sql","extras-project"],"status":"todo","xp":100,"resources":[],"completedDate":null,"notes":""}
+]

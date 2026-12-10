@@ -1,0 +1,15 @@
+name: Student Manager
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test hosted/test.mjs roadmap/tests/*.test.js
+      - run: node hosted/build.mjs
+      - run: node --check hosted/dist/server/index.js

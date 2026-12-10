@@ -1,0 +1,9 @@
+.specializations {padding:clamp(18px,3vw,28px);color:#e8f4ee;background:#1a3038;border-bottom:1px solid #40595c}
+.specializations h4 {font-size:21px;margin:0}
+.specializations p,.specializations li,.specializations summary span {font-size:14px;line-height:1.6;color:#c3d4ce}
+.specialization-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;align-items:start}
+.specializations details {background:#14282f;border:1px solid #47615f;padding:15px;border-radius:10px}
+.specializations summary {cursor:pointer;color:#a9e5d3}
+.specializations summary span,.specializations b {display:block;margin-top:5px}
+.specializations ol {padding-left:24px}.specializations li+li {margin-top:5px}
+.specializations a {color:#b1efd9;text-underline-offset:3px;font-size:14px}
