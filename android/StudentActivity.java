@@ -161,7 +161,8 @@ public final class StudentActivity extends Activity {
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         input.setHint("http://192.168.1.10:4173");
-        input.setText(getPreferences(MODE_PRIVATE).getString("server", "https://student-manager-study-studio.freshdandelion3.chatgpt.site"));
+        String savedServer = getPreferences(MODE_PRIVATE).getString("server", "https://student-manager-web-m6wy.onrender.com");
+        input.setText("https://student-manager-study-studio.freshdandelion3.chatgpt.site/".equals(savedServer) || "https://student-manager-study-studio.freshdandelion3.chatgpt.site".equals(savedServer) ? "https://student-manager-web-m6wy.onrender.com" : savedServer);
         FrameLayout wrapper = new FrameLayout(this);
         int pad = Math.round(22 * getResources().getDisplayMetrics().density);
         wrapper.setPadding(pad, pad / 2, pad, 0);
