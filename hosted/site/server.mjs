@@ -81,8 +81,10 @@ async function completeLogin(req,res,url) {
 }
 
 const studentSessions = new Map();
+const mobileLogins = new Map();
 
 setInterval(() => {
+  for (const [id, entry] of mobileLogins) if (expired(entry)) mobileLogins.delete(id);
   for (const [id, entry] of studentSessions) if (expired(entry)) studentSessions.delete(id);
 }, 60000).unref();
 
@@ -208,11 +210,22 @@ const server = http.createServer(async (req,res) => {
       const student = studentSessions.get(cookies(req).sm_student);
       return json(res,200,{student:expired(student) ? null : student.user,ai:Boolean(apiKey),github:githubEnabled,githubUser:expired(user) ? null : user.login,githubId:expired(user) ? null : user.id});
     }
+    if (path === '/auth/mobile/claim') {
+      const nonce = url.searchParams.get('nonce'), entry = mobileLogins.get(nonce);
+      if (expired(entry)) {mobileLogins.delete(nonce);return json(res,400,{error:'Please start Google sign-in from the app again.'});}
+      if (!entry.sid) return redirect(res,'/');
+      mobileLogins.delete(nonce);
+      res.setHeader('Set-Cookie',cookie('sm_student',entry.sid,3600));
+      return redirect(res,'/?mobile_signed_in=1');
+    }
     if (path === '/auth/google' && process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY) {
       const verifier = unique();
       const auth = new URL('/auth/v1/authorize',process.env.SUPABASE_URL);
       auth.search = new URLSearchParams({provider:'google',redirect_to:origin+'/auth/google/callback',code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'s256'});
-      res.setHeader('Set-Cookie',cookie('sm_google',verifier,600));
+      const nonce = url.searchParams.get('mobile');
+      const mobile = nonce && /^[A-Za-z0-9-]{36}$/.test(nonce);
+      if (mobile) mobileLogins.set(nonce,{until:Date.now()+600000});
+      res.setHeader('Set-Cookie',[cookie('sm_google',verifier,600),cookie('sm_mobile',mobile ? nonce : '',mobile ? 600 : 0)]);
       return redirect(res,auth.href);
     }
     if (path === '/auth/google/callback') {
@@ -229,6 +242,12 @@ const server = http.createServer(async (req,res) => {
       const user = {id:data.user.id,email:data.user.email,name:data.user.user_metadata?.full_name || data.user.email};
       const sid=unique(); studentSessions.set(sid,{user,until:Date.now()+3600000});
       res.setHeader('Set-Cookie',[cookie('sm_google','',0),cookie('sm_student',sid,3600)]);
+      const nonce = cookies(req).sm_mobile, mobile = mobileLogins.get(nonce);
+      if (!expired(mobile)) {
+        mobile.sid=sid;
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+        return res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signed in</title><h1>Google sign-in complete</h1><p>Return to Student Manager to continue.</p><a href="studentmanager://signin">Open Student Manager</a>');
+      }
       return redirect(res,'/');
     }
     if (path === '/auth/github' && githubEnabled) {

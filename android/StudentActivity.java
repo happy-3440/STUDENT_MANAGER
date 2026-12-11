@@ -59,6 +59,10 @@ public final class StudentActivity extends Activity {
         settings.setUseWideViewPort(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String address) {
+                if ((ONLINE + "/?mobile_signed_in=1").equals(address))
+                    getPreferences(MODE_PRIVATE).edit().remove("google_nonce").apply();
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 return isLocal(url) ? asset(url.getPath()) : null;
@@ -98,11 +102,27 @@ public final class StudentActivity extends Activity {
         if (state == null || web.restoreState(state) == null) web.loadUrl(ONLINE + "/");
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        String nonce = getPreferences(MODE_PRIVATE).getString("google_nonce",null);
+        if (nonce != null && web != null) web.loadUrl(ONLINE + "/auth/mobile/claim?nonce=" + Uri.encode(nonce));
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+    }
+
     private static boolean isLocal(Uri url) {
         return url != null && "https".equals(url.getScheme()) && HOST.equals(url.getHost()) && url.getPort() == -1;
     }
 
     private boolean navigate(WebView view, Uri url) {
+        if (ONLINE.equals(url.buildUpon().path("").clearQuery().fragment(null).build().toString()) && "/auth/google".equals(url.getPath())) {
+            String nonce = java.util.UUID.randomUUID().toString();
+            getPreferences(MODE_PRIVATE).edit().putString("google_nonce",nonce).apply();
+            openBrowser(Uri.parse(ONLINE + "/auth/google?mobile=" + nonce),true);
+            return true;
+        }
         if (ONLINE.equals(url.buildUpon().path("").clearQuery().fragment(null).build().toString())) return false;
         if (!isLocal(url)) {
             if ("https".equals(url.getScheme()) || "http".equals(url.getScheme())) openBrowser(url, false);
