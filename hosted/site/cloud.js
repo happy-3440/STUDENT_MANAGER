@@ -52,7 +52,7 @@
       for(const key of serverFields){
         const edit=pending(key);
         if(!edit)continue;
-        show('Saving changes…');
+        show('');
         const res=await fetch('/api/workspace',{method:'PATCH',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({account:id,key,...edit}),signal:AbortSignal.timeout(12000)});
         const answer=await res.json();
@@ -70,7 +70,7 @@
         if(latest?.value===edit.value)localStorage.removeItem(pendingKey(key));
         else if(latest)localStorage.setItem(pendingKey(key),JSON.stringify({...latest,before:edit.value}));
       }
-      show('Saved to your account');
+      show('');
       if([...serverFields].some(k=>pending(k)))schedule();
     }catch(e){warning=e.message;show('Saved on this device. '+warning);button('Retry',flush);}
     finally{busy=false;}
