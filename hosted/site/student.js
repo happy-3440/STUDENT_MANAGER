@@ -323,7 +323,11 @@ async function drawCode() {
     status.textContent = 'Signed in as @' + githubLogin; logout.hidden = false;
   } else if (config?.github) {
     status.textContent = 'Use your GitHub profile for Skill Orbit.'; login.hidden = false;
-  } else status.textContent = config ? 'Set up GitHub OAuth on the server to enable sign-in.' : 'Open the server version for GitHub sign-in.';
+  } else {
+    status.textContent = 'Explore projects on GitHub or open your learning roadmap below.';
+    login.textContent = 'Explore GitHub'; login.href = 'https://github.com/explore';
+    login.target = '_blank'; login.rel = 'noopener noreferrer'; login.hidden = false;
+  }
 }
 $('#ghLogout').onclick = async () => {
   if (!await disconnectGitHub()) return;

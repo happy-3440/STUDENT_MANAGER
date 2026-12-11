@@ -1621,7 +1621,7 @@ async function apiFetch(path,options,onSlow){
   }catch(e){clearTimeout(slowTimer);return{ok:false,status:0,body:null,networkError:true}}}
 
 const auth=$('#auth'),acard=$('#acard');let acct=null,sess=null,authMode='login';
-try{acct=JSON.parse((window.studentCloud?.storage ?? localStorage).getItem('sm_acct')||'null');(window.studentCloud?.storage ?? localStorage).removeItem('sm_session')}catch(e){}
+try{acct=JSON.parse((window.studentCloud?.storage ?? localStorage).getItem('sm_acct')||'null')}catch(e){}
 const signedIn=()=>sess==='cloud'||sess==='github'||sess==='guest'||(sess==='1'&&!!acct);
 function firstName(){if(sess==='github')return githubLogin;return acct&&acct.name&&sess==='1'?acct.name.split(' ')[0]:''}
 function setMode(m){authMode=m;$('#aforgotlink').hidden=m!=='login';
@@ -1652,7 +1652,9 @@ async function submitAuth(){
   if(!res.ok){
     const msg=(res.body&&res.body.message)?res.body.message:(res.status===409?'An account with this email already exists.':res.status===401?'Email or password is incorrect.':'Something went wrong. Try again.');
     err.textContent=msg;return}
-  if(res.body?.confirmEmail){setMode('login');err.textContent='Check your email to confirm your account, then log in.';return}
+  if(res.body?.confirmEmail){
+    setMode('login');$('#apass').value='';$('#apass').type='password';$('#ashow').textContent='Show';$('#ashow').setAttribute('aria-pressed','false');
+    err.style.color='var(--mute)';err.textContent='Check your inbox or spam folder for the confirmation link. After confirming, return here to log in. You can also continue as a guest.';return}
   const d=res.body?.data;
   if(!d?.user?.id){err.textContent='The account service did not return a profile. Try again.';return}
   if(API_BASE==='/api/v1' && !window.studentHosted){location.reload();return}
@@ -1664,7 +1666,7 @@ $$('#atabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('#asubmit').onclick=submitAuth;
 auth.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')submitAuth()});
 $('#ashow').onclick=()=>{const i=$('#apass'),on=i.type==='password';i.type=on?'text':'password';$('#ashow').textContent=on?'Hide':'Show';$('#ashow').setAttribute('aria-pressed',on)};
-$('#aguest').onclick=()=>{sess='guest';try{(window.studentCloud?.storage ?? localStorage).setItem('sm_session','guest')}catch(e){}welcome()};
+$('#aguest').onclick=()=>{sess='guest';try{(window.studentCloud?.storage ?? localStorage).setItem('sm_session','guest')}catch(e){}$('#apass').value='';auth.hidden=true;authOpen=false;go(0,true);drawHome()};
 // account widget (top-right of Home)
 async function signOut(){
   if(githubLogin && !await disconnectGitHub())return;
@@ -2453,7 +2455,8 @@ screens.slice(1).forEach(sc=>{const b=document.createElement('button');b.type='b
 updateBack();placePill();drawHome();
 if(window.studentCloud){sess='cloud';auth.hidden=true;authOpen=false;enter(screens[0]);
   if(location.hash==='#code')go(7);else if(location.hash==='#assistant')go(6);
-}else{showAuth();resumeStudioSession();}
+}else if(localStorage.getItem('sm_session')==='guest'){sess='guest';auth.hidden=true;authOpen=false;drawHome();if(location.hash==='#code')go(7);else if(location.hash==='#assistant')go(6)}
+else{showAuth();resumeStudioSession();}
 if(location.hash==='#task'||location.search.includes('task')){
   if($('#intro')){$('#intro').hidden=true;introActive=false}
   if($('#auth')){$('#auth').hidden=true;authOpen=false}
