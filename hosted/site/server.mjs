@@ -20,7 +20,7 @@ function localPhoneAddress() {
   return address.address;
 }
 const bindHost = phoneMode ? localPhoneAddress() : (process.env.BIND_HOST || '127.0.0.1');
-const origin = new URL(process.env.APP_ORIGIN || ('http://' + bindHost + ':' + port)).origin;
+const origin = new URL(process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL || ('http://' + bindHost + ':' + port)).origin;
 const publicHost = new URL(origin).host;
 const localOnly = ['127.0.0.1','localhost','[::1]'].includes(new URL(origin).hostname) && bindHost === '127.0.0.1';
 const callback = origin + '/auth/github/callback';

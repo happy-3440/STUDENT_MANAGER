@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: student-manager-web
+    runtime: node
+    plan: free
+    buildCommand: node --check hosted/site/server.mjs
+    startCommand: node hosted/site/server.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: BIND_HOST
+        value: 0.0.0.0
