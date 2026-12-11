@@ -77,6 +77,20 @@
   }
   if(mode==='student')window.studentSync={id,storage,flush};else window.studentCloud={id,storage,flush};
   if(mode==='student'){
+    if(!localStorage.getItem('notes-cloud-migrated')){
+      try{
+        const oldNotes=JSON.parse(localStorage.getItem('sm_notes') || '[]');
+        const cloudNotes=JSON.parse(base.sm_notes || '[]');
+        if(Array.isArray(oldNotes) && Array.isArray(cloudNotes)){
+          const ids=new Set(cloudNotes.map(note=>note.id));
+          const additional=oldNotes.filter(note=>note.id && !ids.has(note.id));
+          if(additional.length && !pending('sm_notes')){
+            localStorage.setItem(pendingKey('sm_notes'),JSON.stringify({before:base.sm_notes ?? null,value:JSON.stringify([...cloudNotes,...additional])}));
+          }
+          localStorage.setItem('notes-cloud-migrated','1');
+        }
+      }catch{}
+    }
     for(const key of serverFields){
       const saved=localStorage.getItem(key);
       if(!(key in base) && saved!==null && !pending(key))localStorage.setItem(pendingKey(key),JSON.stringify({before:null,value:saved}));
