@@ -31,6 +31,7 @@ import java.util.Map;
 public final class StudentActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
+    private static final String ONLINE = "https://student-manager-web-m6wy.onrender.com";
     private static final int PICK_DOCUMENT = 20;
     private static final Map<String,String> LOCAL_HEADERS = Collections.singletonMap("Cache-Control", "no-store");
     private WebView web;
@@ -62,6 +63,10 @@ public final class StudentActivity extends Activity {
                 Uri url = request.getUrl();
                 return isLocal(url) ? asset(url.getPath()) : null;
             }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (request.isForMainFrame() && request.getUrl().toString().equals(ONLINE + "/"))
+                    openDocument(view, Uri.parse(HOME), "index.html");
+            }
             @SuppressWarnings("deprecation")
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, String address) {
                 Uri url = Uri.parse(address);
@@ -90,7 +95,7 @@ public final class StudentActivity extends Activity {
                 return true;
             }
         });
-        if (state == null || web.restoreState(state) == null) openDocument(web, Uri.parse(HOME), "index.html");
+        if (state == null || web.restoreState(state) == null) web.loadUrl(ONLINE + "/");
     }
 
     private static boolean isLocal(Uri url) {
@@ -98,6 +103,7 @@ public final class StudentActivity extends Activity {
     }
 
     private boolean navigate(WebView view, Uri url) {
+        if (ONLINE.equals(url.buildUpon().path("").clearQuery().fragment(null).build().toString())) return false;
         if (!isLocal(url)) {
             if ("https".equals(url.getScheme()) || "http".equals(url.getScheme())) openBrowser(url, false);
             return true;

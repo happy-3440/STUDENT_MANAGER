@@ -1610,7 +1610,7 @@ $('#replay').onclick=startIntro;
 // account: login / create account on a specular glare card
 // Real backend - your Render deployment. Register/login/logout now call
 // the actual API; nothing else in the app is wired to it yet.
-const API_BASE=window.studentHosted?'/api/v1':'https://student-manager-nink.onrender.com/api/v1';
+const API_BASE=(window.studentHosted || location.hostname === 'student-manager-web-m6wy.onrender.com')?'/api/v1':'https://student-manager-nink.onrender.com/api/v1';
 async function apiFetch(path,options,onSlow){
   const slowTimer=setTimeout(()=>{if(onSlow)onSlow()},4000);
   try{
@@ -1652,9 +1652,12 @@ async function submitAuth(){
   if(!res.ok){
     const msg=(res.body&&res.body.message)?res.body.message:(res.status===409?'An account with this email already exists.':res.status===401?'Email or password is incorrect.':'Something went wrong. Try again.');
     err.textContent=msg;return}
-  const d=res.body.data;
+  if(res.body?.confirmEmail){setMode('login');err.textContent='Check your email to confirm your account, then log in.';return}
+  const d=res.body?.data;
+  if(!d?.user?.id){err.textContent='The account service did not return a profile. Try again.';return}
+  if(API_BASE==='/api/v1' && !window.studentHosted){location.reload();return}
   acct={id:d.user.id,name:d.user.name,email:d.user.email};
-  try{(window.studentCloud?.storage ?? localStorage).setItem('sm_acct',JSON.stringify(acct));(window.studentCloud?.storage ?? localStorage).setItem('sm_access',d.accessToken);(window.studentCloud?.storage ?? localStorage).setItem('sm_refresh',d.refreshToken)}catch(e){}
+  try{(window.studentCloud?.storage ?? localStorage).setItem('sm_acct',JSON.stringify(acct));(window.studentCloud?.storage ?? localStorage).setItem('sm_access',d.accessToken || '');(window.studentCloud?.storage ?? localStorage).setItem('sm_refresh',d.refreshToken || '')}catch(e){}
   sess='1';try{(window.studentCloud?.storage ?? localStorage).setItem('sm_session','1')}catch(e){}
   welcome()}
 $$('#atabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
@@ -1667,7 +1670,11 @@ async function signOut(){
   if(githubLogin && !await disconnectGitHub())return;
   sessionStorage.removeItem('sm_studio_return');
   const rt=(()=>{try{return (window.studentCloud?.storage ?? localStorage).getItem('sm_refresh')}catch(e){return null}})();
-  if(rt)apiFetch('/auth/logout',{method:'POST',body:JSON.stringify({refreshToken:rt})}).catch(()=>{});
+  if(sess==='1' && API_BASE==='/api/v1'){
+    const result=await apiFetch('/auth/logout',{method:'POST',body:'{}'});
+    if(!result.ok){showUndoToast('Could not sign out. Check your connection and try again.');return}
+    if(!window.studentHosted){location.assign('/');return}
+  }else if(rt)apiFetch('/auth/logout',{method:'POST',body:JSON.stringify({refreshToken:rt})}).catch(()=>{});
   resetAssistant();
   sess=null;try{(window.studentCloud?.storage ?? localStorage).removeItem('sm_session');(window.studentCloud?.storage ?? localStorage).removeItem('sm_access');(window.studentCloud?.storage ?? localStorage).removeItem('sm_refresh')}catch(e){}
   if(cur!==0)go(0,true);drawHome();showAuth()}

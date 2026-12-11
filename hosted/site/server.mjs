@@ -79,6 +79,49 @@ async function completeLogin(req,res,url) {
   } catch { oauthError(res,'GitHub could not complete sign-in. Please try again.'); }
 }
 
+const studentSessions = new Map();
+setInterval(() => {
+  for (const [id, entry] of studentSessions) if (expired(entry)) studentSessions.delete(id);
+}, 60000).unref();
+
+async function account(req, res, path) {
+  const sessionId = cookies(req).sm_student;
+  if (path === '/api/v1/auth/logout') {
+    studentSessions.delete(sessionId);
+    res.setHeader('Set-Cookie', cookie('sm_student', '', 0));
+    return json(res, 200, {});
+  }
+  const project = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!project || !key) return json(res, 503, {message:'Student accounts are awaiting server configuration.'});
+  let body = '';
+  for await (const part of req) {
+    body += part.toString();
+    if (Buffer.byteLength(body) > 4096) return json(res, 413, {message:'Account details are too long.'});
+  }
+  let details;
+  try { details = JSON.parse(body); } catch { return json(res, 400, {message:'Invalid account details.'}); }
+  const {email,password,name} = details || {};
+  if (typeof email !== 'string' || typeof password !== 'string') return json(res,400,{message:'Enter your email and password.'});
+  const registering = path.endsWith('/register');
+  const endpoint = registering ? 'signup' : 'token?grant_type=password';
+  const response = await fetch(new URL('/auth/v1/' + endpoint, project), {
+    method:'POST', redirect:'error', signal:AbortSignal.timeout(20000),
+    headers:{apikey:key,'Content-Type':'application/json'},
+    body:JSON.stringify(registering ? {email,password,data:{name}} : {email,password})
+  });
+  const result = await response.json();
+  if (!response.ok) return json(res,response.status,{message:result.msg || result.error_description || 'Account request failed.'});
+  if (!result.access_token && registering) return json(res,202,{confirmEmail:true});
+  if (!result.access_token || !result.user?.id) return json(res,502,{message:'Please try signing in again.'});
+  const user = {id:result.user.id,email:result.user.email,name:result.user.user_metadata?.name || result.user.email};
+  const sid = unique();
+  studentSessions.delete(sessionId);
+  studentSessions.set(sid,{user,until:Date.now()+3600000});
+  res.setHeader('Set-Cookie',cookie('sm_student',sid,3600));
+  return json(res,200,{data:{user}});
+}
+
 let lastMinute = [];
 async function study(req,res) {
   if (!apiKey) return json(res,503,{error:'Set OPENAI_API_KEY on the local server, then restart it.'});
@@ -124,8 +167,9 @@ const server = http.createServer(async (req,res) => {
     const url = new URL(req.url,origin), path = url.pathname;
     if (req.method === 'POST') {
       if (req.headers.origin !== origin) return json(res,403,{error:'Use the app to send this request.'});
+      if (['/api/v1/auth/register','/api/v1/auth/login','/api/v1/auth/logout'].includes(path)) return await account(req,res,path);
       if (path === '/api/study') {
-        if (!localOnly && expired(sessions.get(cookies(req).sm_github))) return json(res,401,{error:'Sign in with GitHub to use the shared study assistant.'});
+        if (!localOnly && expired(studentSessions.get(cookies(req).sm_student)) && expired(sessions.get(cookies(req).sm_github))) return json(res,401,{error:'Sign in to your student account to use the study assistant.'});
         return await study(req,res);
       }
       if (path === '/api/github/logout') {
@@ -136,7 +180,8 @@ const server = http.createServer(async (req,res) => {
     if (req.method !== 'GET') return json(res,405,{error:'Unsupported request method.'});
     if (path === '/api/services') {
       const user = sessions.get(cookies(req).sm_github);
-      return json(res,200,{ai:Boolean(apiKey),github:githubEnabled,githubUser:expired(user) ? null : user.login,githubId:expired(user) ? null : user.id});
+      const student = studentSessions.get(cookies(req).sm_student);
+      return json(res,200,{student:expired(student) ? null : student.user,ai:Boolean(apiKey),github:githubEnabled,githubUser:expired(user) ? null : user.login,githubId:expired(user) ? null : user.id});
     }
     if (path === '/auth/github' && githubEnabled) {
       const state = unique(), verifier = unique(), authorize = new URL('https://github.com/login/oauth/authorize');
@@ -148,7 +193,15 @@ const server = http.createServer(async (req,res) => {
     if (path === '/auth/github/callback' && githubEnabled) return await completeLogin(req,res,url);
     const file = staticFiles.get(path);
     if (!file) return json(res,404,{error:'Page unavailable.'});
-    const body = await readFile(new URL('./'+file[0],import.meta.url));
+    let body = await readFile(new URL('./'+file[0],import.meta.url));
+    if (file[1] === 'text/html') {
+      const session = studentSessions.get(cookies(req).sm_student);
+      if (!expired(session)) {
+        const prefix = JSON.stringify('student:' + encodeURIComponent(session.user.id) + ':');
+        const scope = '<script>(()=>{const storage=window.localStorage,prefix='+prefix+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>storage.getItem(prefix+k),setItem:(k,v)=>storage.setItem(prefix+k,v),removeItem:k=>storage.removeItem(prefix+k)}})})();</script>';
+        body = body.toString().replace(/<head[^>]*>/i, tag => tag + scope);
+      }
+    }
     res.writeHead(200,{'Content-Type':file[1]});res.end(body);
   } catch { if (!res.headersSent) json(res,500,{error:'The local server could not complete this request.'}); else res.end(); }
 });
