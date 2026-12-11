@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(new URLSearchParams(location.hash.slice(1)).get('type')==='recovery')location.replace('/reset-password'+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1714,7 +1715,14 @@ function drawForgotStep(){
     $('#fpDemoCode').innerHTML="<div class=\"lbl\" style=\"margin:0 0 6px\">Demo mode: this prototype can't send real email, so here's the code it would have sent</div><div class=\"num\" style=\"font-size:30px;letter-spacing:.1em\">"+fpOtp.code+"</div>";
     $('#fpOtp').value='';setTimeout(()=>$('#fpOtp').focus(),0)}
   else if(fpStage===3){btn.textContent='Reset password';$('#fpPass1').value='';$('#fpPass2').value='';setTimeout(()=>$('#fpPass1').focus(),0)}}
-$('#aforgotlink').onclick=()=>{const err=$('#aerr');err.style.color='';err.textContent="Password reset isn't connected to the real server yet — for now, contact support to reset your password."};
+$('#aforgotlink').onclick=async()=>{
+  const email=$('#aemail').value.trim(), err=$('#aerr');
+  if(!email){err.textContent='Enter your account email first.';$('#aemail').focus();return}
+  const button=$('#aforgotlink');button.disabled=true;
+  const result=await apiFetch('/auth/recover',{method:'POST',body:JSON.stringify({email})});
+  button.disabled=false;
+  err.textContent=result.ok?'If an account exists, check your inbox and spam for the password reset email.':result.body?.message || 'Could not request a password reset.';
+};
 $('#fpBack').onclick=()=>closeForgot(false);
 async function sendCode(){
   const email=$('#fpEmail').value.trim().toLowerCase(),err=$('#fperr');

@@ -30,6 +30,7 @@ const sessions = new Map();
 const pendingLogins = new Map();
 const staticFiles = new Map([
   ['/', ['index.html','text/html']], ['/index.html',['index.html','text/html']],
+  ['/reset-password',['reset.html','text/html']],
   ['/student.js',['student.js','text/javascript']], ['/student.css',['student.css','text/css']],
   ['/icon-192.png',['icon-192.png','image/png']], ['/icon-512.png',['icon-512.png','image/png']],
   ['/icon-512-maskable.png',['icon-512-maskable.png','image/png']],
@@ -101,6 +102,24 @@ async function account(req, res, path) {
   }
   let details;
   try { details = JSON.parse(body); } catch { return json(res, 400, {message:'Invalid account details.'}); }
+  if (path.endsWith('/recover') || path.endsWith('/password')) {
+    const recovering = path.endsWith('/recover');
+    const url = new URL(recovering ? '/auth/v1/recover' : '/auth/v1/user', project);
+    const headers = {apikey:key,'Content-Type':'application/json'};
+    let payload;
+    if (recovering) {
+      if (typeof details?.email !== 'string') return json(res,400,{message:'Enter your email.'});
+      url.searchParams.set('redirect_to', origin + '/reset-password');
+      payload = {email:details.email};
+    } else {
+      if (!req.headers.authorization?.startsWith('Bearer ')) return json(res,401,{message:'Request a fresh password reset email.'});
+      headers.Authorization = req.headers.authorization;
+      payload = {password:details?.password};
+    }
+    const reply = await fetch(url,{method:recovering?'POST':'PUT',headers,body:JSON.stringify(payload),redirect:'error',signal:AbortSignal.timeout(20000)});
+    if (!reply.ok) return json(res,reply.status,{message:reply.status===429?'Email requests are temporarily limited. Try again later.':recovering?'Could not request a reset. Try again later.':'Could not change the password. Try a new password or request a fresh link.'});
+    return json(res,200,{});
+  }
   const {email,password,name} = details || {};
   if (typeof email !== 'string' || typeof password !== 'string') return json(res,400,{message:'Enter your email and password.'});
   const registering = path.endsWith('/register');
@@ -172,7 +191,7 @@ const server = http.createServer(async (req,res) => {
     const url = new URL(req.url,origin), path = url.pathname;
     if (req.method === 'POST') {
       if (req.headers.origin !== origin) return json(res,403,{error:'Use the app to send this request.'});
-      if (['/api/v1/auth/register','/api/v1/auth/login','/api/v1/auth/logout'].includes(path)) return await account(req,res,path);
+      if (['/api/v1/auth/recover','/api/v1/auth/password','/api/v1/auth/register','/api/v1/auth/login','/api/v1/auth/logout'].includes(path)) return await account(req,res,path);
       if (path === '/api/study') {
         if (!localOnly && expired(studentSessions.get(cookies(req).sm_student)) && expired(sessions.get(cookies(req).sm_github))) return json(res,401,{error:'Sign in to your student account to use the study assistant.'});
         return await study(req,res);
