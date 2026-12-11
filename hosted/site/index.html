@@ -2452,6 +2452,8 @@ if(location.hash==='#task'||location.search.includes('task')){
   if($('#auth')){$('#auth').hidden=true;authOpen=false}
   sess=window.studentCloud?'cloud':'guest';try{(window.studentCloud?.storage ?? localStorage).setItem('sm_session','guest')}catch(e){}
   go(3);
+} else if (!reduce && !location.hash) {
+  startIntro();
 }
 </script>
 </body>
