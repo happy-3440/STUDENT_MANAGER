@@ -81,6 +81,7 @@ async function completeLogin(req,res,url) {
 }
 
 const studentSessions = new Map();
+const googlePending = new Map();
 setInterval(() => {
   for (const [id, entry] of studentSessions) if (expired(entry)) studentSessions.delete(id);
 }, 60000).unref();
@@ -206,6 +207,30 @@ const server = http.createServer(async (req,res) => {
       const user = sessions.get(cookies(req).sm_github);
       const student = studentSessions.get(cookies(req).sm_student);
       return json(res,200,{student:expired(student) ? null : student.user,ai:Boolean(apiKey),github:githubEnabled,githubUser:expired(user) ? null : user.login,githubId:expired(user) ? null : user.id});
+    }
+    if (path === '/auth/google' && process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY) {
+      const state = unique(), verifier = unique();
+      googlePending.set(state,{verifier,until:Date.now()+600000});
+      const auth = new URL('/auth/v1/authorize',process.env.SUPABASE_URL);
+      auth.search = new URLSearchParams({provider:'google',redirect_to:origin+'/auth/google/callback',code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'s256'});
+      res.setHeader('Set-Cookie',cookie('sm_google',state,600));
+      return redirect(res,auth.href);
+    }
+    if (path === '/auth/google/callback') {
+      const state = cookies(req).sm_google, pending = googlePending.get(state);
+      googlePending.delete(state);
+      res.setHeader('Set-Cookie',cookie('sm_google','',0));
+      if (expired(pending) || !url.searchParams.get('code')) return oauthError(res,'Google sign-in expired or was cancelled. Please try again.');
+      const response = await fetch(new URL('/auth/v1/token?grant_type=pkce',process.env.SUPABASE_URL),{
+        method:'POST',headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({auth_code:url.searchParams.get('code'),code_verifier:pending.verifier}),signal:AbortSignal.timeout(20000)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.user?.id) return oauthError(res,'Google sign-in could not be completed. Please try again.');
+      const user = {id:data.user.id,email:data.user.email,name:data.user.user_metadata?.full_name || data.user.email};
+      const sid=unique(); studentSessions.set(sid,{user,until:Date.now()+3600000});
+      res.setHeader('Set-Cookie',[cookie('sm_google','',0),cookie('sm_student',sid,3600)]);
+      return redirect(res,'/');
     }
     if (path === '/auth/github' && githubEnabled) {
       const state = unique(), verifier = unique(), authorize = new URL('https://github.com/login/oauth/authorize');
