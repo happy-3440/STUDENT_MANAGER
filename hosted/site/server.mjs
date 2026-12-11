@@ -113,6 +113,9 @@ async function account(req, res, path) {
     body:JSON.stringify(registering ? {email,password,data:{name}} : {email,password})
   });
   const result = await response.json();
+  if (registering && response.status === 429) {
+    return json(res,429,{message:'Please pause signup attempts. If you already confirmed your email, tap Log in. Otherwise, check your inbox and spam for the latest confirmation email. If none arrived, try again later.'});
+  }
   if (!response.ok) return json(res,response.status,{message:result.msg || result.error_description || 'Account request failed.'});
   if (!result.access_token && registering) return json(res,202,{confirmEmail:true});
   if (!result.access_token || !result.user?.id) return json(res,502,{message:'Please try signing in again.'});
