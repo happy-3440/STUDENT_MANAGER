@@ -64,7 +64,7 @@ async function completeLogin(req,res,url) {
     const exchange = await fetch('https://github.com/login/oauth/access_token', {
       method:'POST', headers:{Accept:'application/json'}, signal:AbortSignal.timeout(15000),
       body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,redirect_uri:callback,
-        code:url.searchParams.get('code'),code_verifier:pending.verifier})
+        code:url.searchParams.get('code'),code_verifier:verifier})
     });
     const token = await exchange.json();
     if (!exchange.ok || !token.access_token) throw Error();
@@ -81,7 +81,7 @@ async function completeLogin(req,res,url) {
 }
 
 const studentSessions = new Map();
-const googlePending = new Map();
+
 setInterval(() => {
   for (const [id, entry] of studentSessions) if (expired(entry)) studentSessions.delete(id);
 }, 60000).unref();
@@ -209,21 +209,20 @@ const server = http.createServer(async (req,res) => {
       return json(res,200,{student:expired(student) ? null : student.user,ai:Boolean(apiKey),github:githubEnabled,githubUser:expired(user) ? null : user.login,githubId:expired(user) ? null : user.id});
     }
     if (path === '/auth/google' && process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY) {
-      const state = unique(), verifier = unique();
-      googlePending.set(state,{verifier,until:Date.now()+600000});
+      const verifier = unique();
       const auth = new URL('/auth/v1/authorize',process.env.SUPABASE_URL);
       auth.search = new URLSearchParams({provider:'google',redirect_to:origin+'/auth/google/callback',code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'s256'});
-      res.setHeader('Set-Cookie',cookie('sm_google',state,600));
+      res.setHeader('Set-Cookie',cookie('sm_google',verifier,600));
       return redirect(res,auth.href);
     }
     if (path === '/auth/google/callback') {
-      const state = cookies(req).sm_google, pending = googlePending.get(state);
-      googlePending.delete(state);
+      const verifier = cookies(req).sm_google;
       res.setHeader('Set-Cookie',cookie('sm_google','',0));
-      if (expired(pending) || !url.searchParams.get('code')) return oauthError(res,'Google sign-in expired or was cancelled. Please try again.');
+      if (!verifier || !/^[A-Za-z0-9_-]{43}$/.test(verifier)) return oauthError(res,'The sign-in cookie is missing. Open Student Manager in the same browser and start Google sign-in again.');
+      if (!url.searchParams.get('code')) return oauthError(res,'Google did not return an authorization code. Check the Supabase Google provider and the allowed callback URL, then try again.');
       const response = await fetch(new URL('/auth/v1/token?grant_type=pkce',process.env.SUPABASE_URL),{
         method:'POST',headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
-        body:JSON.stringify({auth_code:url.searchParams.get('code'),code_verifier:pending.verifier}),signal:AbortSignal.timeout(20000)
+        body:JSON.stringify({auth_code:url.searchParams.get('code'),code_verifier:verifier}),signal:AbortSignal.timeout(20000)
       });
       const data = await response.json();
       if (!response.ok || !data.user?.id) return oauthError(res,'Google sign-in could not be completed. Please try again.');
