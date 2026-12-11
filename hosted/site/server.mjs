@@ -31,6 +31,7 @@ const pendingLogins = new Map();
 const staticFiles = new Map([
   ['/', ['index.html','text/html']], ['/index.html',['index.html','text/html']],
   ['/reset-password',['reset.html','text/html']],
+  ['/cloud.js',['cloud.js','text/javascript']],
   ['/student.js',['student.js','text/javascript']], ['/student.css',['student.css','text/css']],
   ['/icon-192.png',['icon-192.png','image/png']], ['/icon-512.png',['icon-512.png','image/png']],
   ['/icon-512-maskable.png',['icon-512-maskable.png','image/png']],
@@ -144,9 +145,30 @@ async function account(req, res, path) {
   const user = {id:result.user.id,email:result.user.email,name:result.user.user_metadata?.name || result.user.email};
   const sid = unique();
   studentSessions.delete(sessionId);
-  studentSessions.set(sid,{user,until:Date.now()+3600000});
+  studentSessions.set(sid,{user,accessToken:result.access_token,until:Date.now()+3600000});
   res.setHeader('Set-Cookie',cookie('sm_student',sid,3600));
   return json(res,200,{data:{user}});
+}
+
+const workspaceKeys = new Set(['sm_subs','sm_sem','sm_slots','sm_hol','sm_can','sm_marks','sm_tasks','sm_notes','sm_routines','sm_daily','sm_focus','sm_practice','sm_expenses','sm_budgets',
+ 'skill-orbit-paths-v1','skill-orbit-kunal-v2','skill-orbit-python-v1','skill-orbit-python-course-v1','skill-orbit-four-year-journey-v1','skill-orbit-leetcode-profile-v1']);
+async function workspaceRequest(session, path, options = {}) {
+  const response = await fetch(new URL('/rest/v1/' + path, process.env.SUPABASE_URL),{
+    ...options,headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.accessToken,'Content-Type':'application/json'},
+    signal:AbortSignal.timeout(15000)});
+  if (!response.ok) throw Error('Cloud storage unavailable');
+  return response.json();
+}
+async function saveWorkspace(req,res) {
+  const session=studentSessions.get(cookies(req).sm_student);
+  if(expired(session)) return json(res,401,{error:'Sign in again to save to the cloud. Your edits are kept on this device.'});
+  if(req.headers.origin!==origin) return json(res,403,{error:'Use Student Manager to save changes.'});
+  let body='';
+  for await(const part of req){body+=part.toString();if(Buffer.byteLength(body)>1100000)return json(res,413,{error:'Workspace entry is too large.'});}
+  let edit;try{edit=JSON.parse(body);}catch{return json(res,400,{error:'Invalid edit.'});}
+  if(!workspaceKeys.has(edit.key) || ![edit.before,edit.value].every(v=>v===null || typeof v==='string'))return json(res,400,{error:'Invalid workspace field.'});
+  const answer=await workspaceRequest(session,'rpc/save_student_workspace',{method:'POST',body:JSON.stringify({p_key:edit.key,p_before:edit.before,p_value:edit.value})});
+  return json(res,answer.conflict?409:200,answer);
 }
 
 let lastMinute = [];
@@ -192,6 +214,7 @@ const server = http.createServer(async (req,res) => {
     res.setHeader('Referrer-Policy','no-referrer');
     if (req.headers.host !== publicHost) return json(res,403,{error:'Open ' + origin + ' to use this app.'});
     const url = new URL(req.url,origin), path = url.pathname;
+    if (path === '/api/workspace' && req.method === 'PATCH') return await saveWorkspace(req,res);
     if (req.method === 'POST') {
       if (req.headers.origin !== origin) return json(res,403,{error:'Use the app to send this request.'});
       if (['/api/v1/auth/recover','/api/v1/auth/password','/api/v1/auth/register','/api/v1/auth/login','/api/v1/auth/logout'].includes(path)) return await account(req,res,path);
@@ -240,7 +263,7 @@ const server = http.createServer(async (req,res) => {
       const data = await response.json();
       if (!response.ok || !data.user?.id) return oauthError(res,'Google sign-in could not be completed. Please try again.');
       const user = {id:data.user.id,email:data.user.email,name:data.user.user_metadata?.full_name || data.user.email};
-      const sid=unique(); studentSessions.set(sid,{user,until:Date.now()+3600000});
+      const sid=unique(); studentSessions.set(sid,{user,accessToken:data.access_token,until:Date.now()+3600000});
       res.setHeader('Set-Cookie',[cookie('sm_google','',0),cookie('sm_student',sid,3600)]);
       const nonce = cookies(req).sm_mobile, mobile = mobileLogins.get(nonce);
       if (!expired(mobile)) {
@@ -266,7 +289,16 @@ const server = http.createServer(async (req,res) => {
       if (!expired(session)) {
         const prefix = JSON.stringify('student:' + encodeURIComponent(session.user.id) + ':');
         const scope = '<script>(()=>{const storage=window.localStorage,prefix='+prefix+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>storage.getItem(prefix+k),setItem:(k,v)=>storage.setItem(prefix+k,v),removeItem:k=>storage.removeItem(prefix+k)}})})();</script>';
-        body = body.toString().replace(/<head[^>]*>/i, tag => tag + scope);
+        let sync='';
+        try {
+          const rows=await workspaceRequest(session,'student_workspace?select=key,value');
+          const data=Object.fromEntries(rows.map(row=>[row.key,row.value]));
+          const bootstrap=JSON.stringify({id:session.user.id,mode:'student',data}).replace(/</g,'\u003c');
+          sync='<script id="cloud-session" type="application/json">'+bootstrap+'</script><script src="/cloud.js"></script>';
+        }catch{
+          sync='<script>addEventListener("DOMContentLoaded",()=>{const p=document.createElement("p");p.textContent="Cloud storage is unavailable. Changes stay on this device until you reload and reconnect.";p.style.cssText="position:fixed;bottom:100px;background:#542b1e;color:white;z-index:99999;padding:12px";document.body.append(p)})</script>';
+        }
+        body = body.toString().replace(/<head[^>]*>/i, tag => tag + scope + sync);
       }
     }
     res.writeHead(200,{'Content-Type':file[1]});res.end(body);

@@ -4,12 +4,12 @@ function newStudentId() {
 }
 
 function readStudentData(key, fallback) {
-  try { return JSON.parse((window.studentCloud?.storage ?? localStorage).getItem(key)) ?? fallback; }
+  try { return JSON.parse((window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).getItem(key)) ?? fallback; }
   catch { return fallback; }
 }
 
 function saveStudentData(key, value) {
-  try { (window.studentCloud?.storage ?? localStorage).setItem(key, JSON.stringify(value)); return true; }
+  try { (window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem(key, JSON.stringify(value)); return true; }
   catch { showUndoToast('Storage is full or unavailable. This change could not be saved.'); return false; }
 }
 
@@ -294,7 +294,7 @@ async function resumeStudioSession() {
   if (sess || !authOpen) return;
   if(config?.student){acct=config.student;sess='1';hideAuth();drawHome();return}
   githubLogin = config?.githubUser || '';
-  if (returning && prior === '1' && acct && (window.studentCloud?.storage ?? localStorage).getItem('sm_access')) sess = '1';
+  if (returning && prior === '1' && acct && (window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).getItem('sm_access')) sess = '1';
   else if (githubLogin) sess = 'github';
   else if (returning && prior === 'guest') sess = 'guest';
   if (!sess) return;

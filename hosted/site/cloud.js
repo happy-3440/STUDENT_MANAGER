@@ -1,6 +1,6 @@
 (() => {
   const node=document.getElementById('cloud-session');
-  window.studentHosted=true;
+  if(!node || JSON.parse(node.textContent).mode!=='student')window.studentHosted=true;
   if(!node){
     addEventListener('DOMContentLoaded',()=>{
       const guest=document.getElementById('aguest');
@@ -11,15 +11,16 @@
     });
     return;
   }
-  const {id,data}=JSON.parse(node.textContent);
-  const prefix='student-cloud:'+encodeURIComponent(id)+':';
+  const {id,data,mode}=JSON.parse(node.textContent);
+  const prefix=mode==='student'?'':'student-cloud:'+encodeURIComponent(id)+':';
   const serverFields=new Set(['sm_subs','sm_sem','sm_slots','sm_hol','sm_can','sm_marks','sm_tasks','sm_notes','sm_routines','sm_daily','sm_focus','sm_practice','sm_expenses','sm_budgets',
     'skill-orbit-paths-v1','skill-orbit-kunal-v2','skill-orbit-python-v1','skill-orbit-python-course-v1','skill-orbit-four-year-journey-v1','skill-orbit-leetcode-profile-v1']);
   const base={...data};
   let busy=false, warning='', conflict=null, timer;
   const panel=document.createElement('aside');
   panel.id='cloud-panel'; panel.hidden=true; panel.setAttribute('aria-live','polite');
-  document.body.append(panel);
+  if(document.body)document.body.append(panel);else addEventListener('DOMContentLoaded',()=>document.body.append(panel));
+  panel.style.cssText="position:fixed;bottom:100px;left:12px;right:12px;padding:12px;background:#182d34;color:white;z-index:99999";
   const pendingKey=k=>prefix+'pending:'+k;
   const pending=k=>JSON.parse(localStorage.getItem(pendingKey(k))||'null');
   function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;panel.append(b);}
@@ -64,16 +65,25 @@
         }
         if(!res.ok)throw Error(answer.error||'Cloud save failed.');
         base[key]=edit.value;
+        if(mode==='student'){if(edit.value===null)localStorage.removeItem(key);else localStorage.setItem(key,edit.value);}
         const latest=pending(key);
         if(latest?.value===edit.value)localStorage.removeItem(pendingKey(key));
         else if(latest)localStorage.setItem(pendingKey(key),JSON.stringify({...latest,before:edit.value}));
       }
-      show('');
+      show('Saved to your account');
       if([...serverFields].some(k=>pending(k)))schedule();
     }catch(e){warning=e.message;show('Saved on this device. '+warning);button('Retry',flush);}
     finally{busy=false;}
   }
-  window.studentCloud={id,storage,flush};
+  if(mode==='student')window.studentSync={id,storage,flush};else window.studentCloud={id,storage,flush};
+  if(mode==='student'){
+    for(const key of serverFields){
+      const saved=localStorage.getItem(key);
+      if(!(key in base) && saved!==null && !pending(key))localStorage.setItem(pendingKey(key),JSON.stringify({before:null,value:saved}));
+      if(key in base && saved!==null && saved!==base[key])localStorage.setItem('before-cloud:'+key,saved);
+      if(key in base && !pending(key)){if(base[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,base[key]);}
+    }
+  }
   addEventListener('online',flush);
   addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   addEventListener('storage',event=>{if(event.key?.startsWith(prefix+'pending:'))schedule();});
