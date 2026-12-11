@@ -40,7 +40,6 @@ $html = ReplaceMarkup $html '<div id="aiStarters"' '<a class="action" href="/con
 [IO.File]::WriteAllText($index,$html)
 $scriptFile = Join-Path $assets 'student.js'
 $js = [IO.File]::ReadAllText($scriptFile)
-$js = ReplaceMarkup $js 'Set up GitHub OAuth on the server to enable sign-in.' 'Open your connected workspace to sign in with GitHub.'
 $js = ReplaceMarkup $js 'To enable AI, set OPENAI_API_KEY and restart the local server.' 'Use the connected assistant with your configured Student Manager server.'
 [IO.File]::WriteAllText($scriptFile,$js)
 
