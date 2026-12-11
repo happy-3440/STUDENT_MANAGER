@@ -293,7 +293,7 @@ const server = http.createServer(async (req,res) => {
         try {
           const rows=await workspaceRequest(session,'student_workspace?select=key,value');
           const data=Object.fromEntries(rows.map(row=>[row.key,row.value]));
-          const bootstrap=JSON.stringify({id:session.user.id,mode:'student',data}).replace(/</g,'\u003c');
+          const bootstrap=JSON.stringify({id:session.user.id,mode:'student',data}).replace(/</g,'\\u003c');
           sync='<script id="cloud-session" type="application/json">'+bootstrap+'</script><script src="/cloud.js"></script>';
         }catch{
           sync='<script>addEventListener("DOMContentLoaded",()=>{const p=document.createElement("p");p.textContent="Cloud storage is unavailable. Changes stay on this device until you reload and reconnect.";p.style.cssText="position:fixed;bottom:100px;background:#542b1e;color:white;z-index:99999;padding:12px";document.body.append(p)})</script>';
