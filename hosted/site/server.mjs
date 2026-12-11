@@ -105,7 +105,9 @@ async function account(req, res, path) {
   if (typeof email !== 'string' || typeof password !== 'string') return json(res,400,{message:'Enter your email and password.'});
   const registering = path.endsWith('/register');
   const endpoint = registering ? 'signup' : 'token?grant_type=password';
-  const response = await fetch(new URL('/auth/v1/' + endpoint, project), {
+  const authUrl = new URL('/auth/v1/' + endpoint, project);
+  if (registering) authUrl.searchParams.set('redirect_to', origin + '/');
+  const response = await fetch(authUrl, {
     method:'POST', redirect:'error', signal:AbortSignal.timeout(20000),
     headers:{apikey:key,'Content-Type':'application/json'},
     body:JSON.stringify(registering ? {email,password,data:{name}} : {email,password})
