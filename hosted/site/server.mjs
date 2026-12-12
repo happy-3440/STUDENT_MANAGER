@@ -25,7 +25,7 @@ const origin = new URL(process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL
 const publicHost = new URL(origin).host;
 const localOnly = ['127.0.0.1','localhost','[::1]'].includes(new URL(origin).hostname) && bindHost === '127.0.0.1';
 const callback = origin + '/auth/github/callback';
-const { GITHUB_CLIENT_ID:clientId, GITHUB_CLIENT_SECRET:clientSecret, OPENAI_API_KEY:apiKey } = process.env;
+const { GITHUB_CLIENT_ID:clientId, GITHUB_CLIENT_SECRET:clientSecret, YDC_API_KEY:apiKey } = process.env;
 const githubEnabled = Boolean(clientId && clientSecret);
 const sessions = new Map();
 const pendingLogins = new Map();
@@ -172,7 +172,7 @@ async function saveWorkspace(req,res) {
 
 let lastMinute = [];
 async function study(req,res) {
-  if (!apiKey) return json(res,503,{error:'Set OPENAI_API_KEY on the local server, then restart it.'});
+  if (!apiKey) return json(res,503,{error:'Set YDC_API_KEY on the local server, then restart it.'});
   if (!req.headers['content-type']?.startsWith('application/json')) return json(res,415,{error:'Send a JSON message.'});
   let bytes = 0; const parts = [];
   for await (const part of req) {
@@ -190,20 +190,20 @@ async function study(req,res) {
   if (lastMinute.length >= 12) return json(res,429,{error:'Give the assistant a moment and try again in a minute.'});
   lastMinute.push(Date.now());
   try {
-    const result = await fetch('https://api.openai.com/v1/responses',{
+    const result = await fetch('https://api.you.com/v1/chat/completions',{
       method:'POST',signal:AbortSignal.timeout(35000),
       headers:{Authorization:'Bearer ' + apiKey,'Content-Type':'application/json'},
-      body:JSON.stringify({model:process.env.OPENAI_MODEL || 'gpt-4.1-mini',store:false,max_output_tokens:800,
-        instructions:'You are a study tutor for students, including teens. Give clear age-appropriate guidance. Use examples and practice questions. Only use information in the conversation.',
-        input:messages.map(({role,content}) => ({role,content}))})
+      body:JSON.stringify({model:process.env.YDC_MODEL || 'kimi-k3',max_tokens:800,
+        messages:[{role:'system',content:'You are a study tutor for students, including teens. Give clear age-appropriate guidance with examples and practice questions.'},
+          ...messages.map(({role,content}) => ({role,content}))]})
     });
-    if (!result.ok) return json(res,502,{error:result.status===429 ? 'OpenAI reached a usage limit. Check the project quota or retry later.' :
-      [401,403].includes(result.status) ? 'OpenAI rejected the server credentials. Check the project API key.' : 'OpenAI could not answer. Check the configured model and try again.'});
+    if (!result.ok) return json(res,502,{error:result.status===429 ? 'You.com reached a usage limit. Check the project quota or retry later.' :
+      [401,403].includes(result.status) ? 'You.com rejected the server credentials. Check the project API key.' : 'You.com could not answer. Check the configured model and try again.'});
     const data = await result.json();
-    const reply = (data.output || []).flatMap(item => item.content || []).map(part => part.text || part.refusal || '').join('\n').trim();
+    const reply = data.choices?.[0]?.message?.content?.trim();
     if (!reply) throw Error();
     json(res,200,{reply});
-  } catch { json(res,502,{error:'The assistant could not reach OpenAI. Your question is ready to retry.'}); }
+  } catch { json(res,502,{error:'The assistant could not reach You.com. Your question is ready to retry.'}); }
 }
 
 const server = http.createServer(async (req,res) => {

@@ -40,7 +40,7 @@ $html = ReplaceMarkup $html '<div id="aiStarters"' '<a class="action" href="/con
 [IO.File]::WriteAllText($index,$html)
 $scriptFile = Join-Path $assets 'student.js'
 $js = [IO.File]::ReadAllText($scriptFile)
-$js = ReplaceMarkup $js 'To enable AI, set OPENAI_API_KEY and restart the local server.' 'Use the connected assistant with your configured Student Manager server.'
+$js = ReplaceMarkup $js 'To enable AI, set YDC_API_KEY and restart the local server.' 'Use the connected assistant with your configured Student Manager server.'
 [IO.File]::WriteAllText($scriptFile,$js)
 
 $aapt = Join-Path $BuildTools 'aapt2.exe'

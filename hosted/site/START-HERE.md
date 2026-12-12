@@ -12,7 +12,7 @@ For GitHub sign-in, register the **phone-visible address** as the OAuth homepage
 
 ## Study assistant
 
-Revoke the API key shared in chat in your [OpenAI project settings](https://platform.openai.com/api-keys). Create a replacement there. Copy `.env.example` to `.env` beside `server.mjs` and fill in `OPENAI_API_KEY`. Restart the server. Press **Alt + J** (Option + J on a Mac), type a question, and press Enter. Shift + Enter adds a line. Only your chat messages are sent to OpenAI. The local chat clears on reload or app sign-out.
+Revoke the API key shared in chat in your [You.com dashboard](https://you.com/platform). Create a replacement there. Copy `.env.example` to `.env` beside `server.mjs` and fill in `YDC_API_KEY`. Restart the server. Press **Alt + J** (Option + J on a Mac), type a question, and press Enter. Shift + Enter adds a line. Only your chat messages are sent to You.com. The local chat clears on reload or app sign-out.
 
 ## GitHub
 
@@ -22,4 +22,4 @@ Register a [GitHub OAuth app](https://github.com/settings/applications/new) with
 
 Notes, routines, academic records and the practice log use browser storage. Opening the original HTML at the same address keeps access to data saved there. The local server uses a separate browser storage area from a directly opened file or another hosted copy. You can continue to open `index.html` directly for offline features. The original hosted account and signed-in chat integrations are still available. The standard desktop launcher uses loopback. The Android launcher uses the selected local network interface.
 
-Configuration reference: [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) · [GitHub OAuth web flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).
+Configuration reference: [You.com Inference Router](https://you.com/docs/guides/inference-router/quickstart) · [GitHub OAuth web flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).

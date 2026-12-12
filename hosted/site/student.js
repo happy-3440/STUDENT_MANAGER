@@ -338,7 +338,7 @@ async function openAiTab() {
   }
   chatMode = config?.ai ? 'local' : 'offline';
   $('#aisignedout').hidden = chatMode === 'local';
-  $('#aisignedout').textContent = config ? 'To enable AI, set OPENAI_API_KEY and restart the local server.' : 'Open the app through its local server to use AI as a guest.';
+  $('#aisignedout').textContent = config ? 'To enable AI, set YDC_API_KEY and restart the local server.' : 'Open the app through its local server to use AI as a guest.';
   $('#aichat').hidden = false; $('#aiinputrow').hidden = false; $('#aiStarters').hidden = false;
   $('#aiinput').disabled = false; $('#aisend').disabled = chatMode !== 'local';
   aiRenderHistory(localChat);
