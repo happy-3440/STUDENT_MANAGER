@@ -170,6 +170,16 @@ async function saveWorkspace(req,res) {
   return json(res,answer.conflict?409:200,answer);
 }
 
+function youError(res,status) {
+  const messages = {
+    401:'You.com rejected the API key saved on the server.',
+    402:'You.com requires billing or credits for this request.',
+    403:'You.com denied access. Check API permissions in the You.com account.',
+    429:'You.com reached a usage limit. Wait a minute before trying again.'
+  };
+  return json(res,502,{error:messages[status] || 'You.com returned HTTP ' + status + '. Check the inference API and model access in the You.com account.'});
+}
+
 let lastMinute = [];
 async function study(req,res) {
   if (!apiKey) return json(res,503,{error:'Set YDC_API_KEY on the local server, then restart it.'});
@@ -190,15 +200,23 @@ async function study(req,res) {
   if (lastMinute.length >= 12) return json(res,429,{error:'Give the assistant a moment and try again in a minute.'});
   lastMinute.push(Date.now());
   try {
+    const headers = {Authorization:'Bearer ' + apiKey,'Content-Type':'application/json'};
+    let model = process.env.YDC_MODEL?.trim();
+    if (!model) {
+      const catalog = await fetch('https://api.you.com/v1/models',{headers,signal:AbortSignal.timeout(10000)});
+      if (!catalog.ok) return youError(res,catalog.status);
+      const {data} = await catalog.json();
+      model = data?.find(entry => typeof entry.id === 'string' && entry.id)?.id;
+      if (!model) return json(res,503,{error:'You.com lists no models for this API key. Check model access in the You.com account.'});
+    }
     const result = await fetch('https://api.you.com/v1/chat/completions',{
       method:'POST',signal:AbortSignal.timeout(35000),
-      headers:{Authorization:'Bearer ' + apiKey,'Content-Type':'application/json'},
-      body:JSON.stringify({model:process.env.YDC_MODEL || 'kimi-k3',max_tokens:800,
+      headers,
+      body:JSON.stringify({model,max_tokens:800,
         messages:[{role:'system',content:'You are a study tutor for students, including teens. Give clear age-appropriate guidance with examples and practice questions.'},
           ...messages.map(({role,content}) => ({role,content}))]})
     });
-    if (!result.ok) return json(res,502,{error:result.status===429 ? 'You.com reached a usage limit. Check the project quota or retry later.' :
-      [401,403].includes(result.status) ? 'You.com rejected the server credentials. Check the project API key.' : 'You.com could not answer. Check the configured model and try again.'});
+    if (!result.ok) return youError(res,result.status);
     const data = await result.json();
     const reply = data.choices?.[0]?.message?.content?.trim();
     if (!reply) throw Error();
