@@ -30,6 +30,9 @@ const githubEnabled = Boolean(clientId && clientSecret);
 const sessions = new Map();
 const pendingLogins = new Map();
 const staticFiles = new Map([
+  ['/download',['download.html','text/html; charset=utf-8']],
+  ['/robots.txt',['robots.txt','text/plain']],
+  ['/sitemap.xml',['sitemap.xml','application/xml']],
   ['/', ['index.html','text/html']], ['/index.html',['index.html','text/html']],
   ['/reset-password',['reset.html','text/html']],
   ['/pdf-reader.js',['pdf-reader.js','text/javascript']], ['/pdf-worker.js',['pdf-worker.js','text/javascript']],

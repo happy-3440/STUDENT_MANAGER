@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /download
+Sitemap: https://student-manager-web-m6wy.onrender.com/sitemap.xml
