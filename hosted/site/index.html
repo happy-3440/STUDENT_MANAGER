@@ -1883,7 +1883,7 @@ function drawWallet(){
       const c=document.createElement('div');
       c.className='wdocchip'+(isExp?' is-expired':'');
       c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',d.name+(isExp?' (Expired)':''));
-      c.innerHTML=`<button class="witem-del wdoc-del" type="button" aria-label="Remove document ${d.name}" title="Remove document">✕</button>
+      c.innerHTML=`<button class="witem-del wdoc-del" type="button" aria-label="Remove document" title="Remove document">✕</button>
       <div class="wic"></div><div class="wtype"></div><b></b>
       ${d.expiry?`<div class="wdoc-exp-label${isExp?' is-expired':''}">📅 ${d.expiry}${isExp?' (Expired)':''}</div>`:''}`;
       if(d.photo&&d.photoType!=='pdf'){
@@ -1914,7 +1914,16 @@ function drawWallet(){
           });
         };
       };
-      c.onclick=()=>openDoc(d.id);c.onkeydown=e=>{if(e.key==='Enter')openDoc(d.id)};
+      c.removeAttribute('role');c.removeAttribute('tabindex');
+      const actions=document.createElement('div');actions.className='doc-actions';
+      for(const label of ['View','Edit']){
+        const button=document.createElement('button');
+        button.type='button';button.className='btn';button.textContent=label;
+        button.setAttribute('aria-label',label+' '+d.name);
+        button.onclick=()=>label==='View'?showDocument(d):openDoc(d.id);
+        actions.append(button);
+      }
+      c.append(actions);
       dr.append(c);
     });
     if(!docs.length){
@@ -1924,6 +1933,68 @@ function drawWallet(){
     }
   }
   const dc=$('#doccount');if(dc)dc.textContent=docs.length?(docs.length+(docs.length===1?' doc':' docs')):'0 docs';
+}
+const viewer=document.createElement('dialog');
+viewer.id='documentViewer';viewer.className='scrim';viewer.hidden=true;
+viewer.setAttribute('aria-labelledby','viewerTitle');
+viewer.innerHTML='<header><button type="button" class="btn">‹ Back</button><strong id="viewerTitle"></strong></header><main></main><footer hidden><button class="btn">Previous</button><span aria-live="polite"></span><button class="btn">Next</button></footer>';
+document.body.append(viewer);
+const viewerBody=viewer.querySelector('main'),pager=viewer.querySelector('footer');
+let viewerGeneration=0,pdfTask=null,closingViewer=false;
+async function closeViewer(){
+  if(!viewer.open||closingViewer)return;
+  closingViewer=true;++viewerGeneration;
+  if(!reduce)await viewer.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px)'}],{duration:150,easing:'ease-in'}).finished;
+  viewer.close();viewer.hidden=true;viewerBody.replaceChildren();pager.hidden=true;
+  pdfTask?.destroy().catch(()=>{});pdfTask=null;closingViewer=false;
+}
+function backFromViewer(){
+  if(history.state?.documentViewer)history.back();else closeViewer();
+}
+viewer.querySelector('header button').onclick=backFromViewer;
+viewer.oncancel=e=>{e.preventDefault();backFromViewer()};
+window.addEventListener('popstate',()=>{if(viewer.open)closeViewer()});
+async function showDocument(doc){
+  if(viewer.open)return;
+  const generation=++viewerGeneration;
+  viewer.querySelector('strong').textContent=doc.name;
+  viewer.hidden=false;viewer.showModal();
+  history.pushState({documentViewer:true},'');
+  if(!reduce)viewer.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});
+  if(!doc.photo){viewerBody.textContent=[doc.type,doc.issuer,doc.expiry,doc.note,'No file attached.'].filter(Boolean).join(' · ');return}
+  if(doc.photoType!=='pdf'){
+    const image=new Image();image.alt=doc.name;image.src=doc.photo;viewerBody.replaceChildren(image);return;
+  }
+  viewerBody.textContent='Opening PDF…';
+  try{
+    const pdfjs=await import('./pdf-reader.js');
+    if(generation!==viewerGeneration)return;
+    pdfjs.GlobalWorkerOptions.workerSrc='./pdf-worker.js';
+    const bytes=Uint8Array.from(atob(doc.photo.split(',')[1]),c=>c.charCodeAt(0));
+    pdfTask=pdfjs.getDocument({data:bytes,isEvalSupported:false});
+    const pdf=await pdfTask.promise;
+    let pageNumber=1;
+    const [prev,next]=pager.querySelectorAll('button');
+    async function paint(){
+      prev.disabled=next.disabled=true;
+      try{
+        const page=await pdf.getPage(pageNumber);
+        if(generation!==viewerGeneration)return;
+        const base=page.getViewport({scale:1});
+        const scale=Math.min(2048/Math.max(base.width,base.height),viewerBody.clientWidth/base.width*Math.min(devicePixelRatio,2));
+        const viewport=page.getViewport({scale});
+        const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+        await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+        if(generation!==viewerGeneration)return;
+        viewerBody.replaceChildren(canvas);viewerBody.scrollTop=0;
+        pager.querySelector('span').textContent=pageNumber+' / '+pdf.numPages;
+        pager.hidden=pdf.numPages===1;prev.disabled=pageNumber===1;next.disabled=pageNumber===pdf.numPages;
+      }catch{if(generation===viewerGeneration)viewerBody.textContent='This PDF page could not be displayed.'}
+    }
+    if(generation!==viewerGeneration)return;
+    prev.onclick=()=>{pageNumber--;paint()};next.onclick=()=>{pageNumber++;paint()};
+    await paint();
+  }catch{if(generation===viewerGeneration)viewerBody.textContent='This PDF could not be opened. Check that it opens without a password.'}
 }
 // document sheet
 const scrim7=$('#scrim7'),sheet7=$('#sheet7');let editDoc=null,dDelArm=false,dPhoto=null,dPhotoType=null;
@@ -2168,6 +2239,7 @@ async function sendLegacyAi(){
 // back navigation
 const NAMES=['Home','Academic','Attendance','Tasks','Remember','Life','AI','Code'];
 function goBack(){
+  if(viewer.open){backFromViewer();return}
   for(const [sc,bt] of [['scrim','fcancel'],['scrim2','ccancel'],['scrim3','kcancel'],['scrim4','semcancel'],['scrim5','tcancel'],['scrim6','ncancel'],['scrim7','dcancel'],['scrim8','ccancel2'],['scrim9','bcancel'],['scrim10','ecancel']]){if(!$('#'+sc).hidden){$('#'+bt).click();return}}
   if(cur===2&&sel){sel=null;drawAtt();return}
   const to=stack.length?stack.pop():0;go(to===cur?0:to,true)}

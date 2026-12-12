@@ -32,6 +32,7 @@ const pendingLogins = new Map();
 const staticFiles = new Map([
   ['/', ['index.html','text/html']], ['/index.html',['index.html','text/html']],
   ['/reset-password',['reset.html','text/html']],
+  ['/pdf-reader.js',['pdf-reader.js','text/javascript']], ['/pdf-worker.js',['pdf-worker.js','text/javascript']],
   ['/cloud.js',['cloud.js','text/javascript']],
   ['/student.js',['student.js','text/javascript']], ['/student.css',['student.css','text/css']],
   ['/icon-192.png',['icon-192.png','image/png']], ['/icon-512.png',['icon-512.png','image/png']],

@@ -24,7 +24,7 @@ function ReplaceMarkup([string]$body, [string]$old, [string]$new) {
 }
 
 Copy-Item -LiteralPath (Join-Path $site 'icon-512.png') -Destination (Join-Path $res 'student_manager.png')
-foreach ($name in 'index.html','student.css','student.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-512-maskable.png') {
+foreach ($name in 'pdf-reader.js','pdf-worker.js','pdf-license.txt','index.html','student.css','student.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-512-maskable.png') {
     Copy-Item -LiteralPath (Join-Path $site $name) -Destination $assets
 }
 foreach ($name in 'index.html','start.js','curriculum.js','curriculum.css','phone.css','journey.html','journey.js','journey.css') {
