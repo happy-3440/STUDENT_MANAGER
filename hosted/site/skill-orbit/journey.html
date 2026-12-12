@@ -4,7 +4,14 @@
 <meta name="theme-color" content="#15262f"><title>Skill Orbit · Code Studio</title>
 <link rel="stylesheet" href="./journey.css"><link rel="stylesheet" href="./phone.css">
 <link rel="preload" as="script" href="./journey.js">
-</head><body data-roadmap="journey">
+<style>
+@media (pointer: coarse) {
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"] {
+    -webkit-user-select: text; user-select: text;
+  }
+}
+</style></head><body data-roadmap="journey">
 <header class="studio-bar"><a href="../index.html#code">‹ Code Studio</a><span id="orbit-account" aria-live="polite"></span></header>
 <div id="root"><p class="orbit-loading" role="status">Opening Skill Orbit…</p></div>
 <script src="./start.js"></script>

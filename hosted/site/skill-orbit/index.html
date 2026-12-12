@@ -3,7 +3,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15262f"><title>Skill Orbit · Code Studio</title>
 <link rel="stylesheet" href="./curriculum.css"><link rel="stylesheet" href="./phone.css">
-</head><body>
+<style>
+@media (pointer: coarse) {
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"] {
+    -webkit-user-select: text; user-select: text;
+  }
+}
+</style></head><body>
 <header class="studio-bar"><a href="../index.html#code">‹ Code Studio</a><span id="orbit-account" aria-live="polite"></span></header>
 <div id="root"><p class="orbit-loading" role="status">Opening Skill Orbit…</p></div>
 <script src="./start.js"></script>

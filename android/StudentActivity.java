@@ -39,6 +39,10 @@ public final class StudentActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::returnHome);
+        }
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(0xff0f1420);
         frame.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -234,12 +238,15 @@ public final class StudentActivity extends Activity {
         pendingFile = null;
     }
 
-    @Override public void onBackPressed() {
+    @Override public void onBackPressed() { returnHome(); }
+
+    private void returnHome() {
+        if (web == null) return;
         String url = web.getUrl();
-        if (url == null) { backOrExit(); return; }
+        if (url == null) { web.loadUrl(ONLINE + "/"); return; }
         Uri page = Uri.parse(url);
         boolean online = ONLINE.equals(page.buildUpon().path("").clearQuery().fragment(null).build().toString());
-        if (!online && !isLocal(page)) { backOrExit(); return; }
+        if (!online && !isLocal(page)) { web.loadUrl(ONLINE + "/"); return; }
         String path = page.getPath();
         if (!"/".equals(path) && !"/index.html".equals(path)) {
             web.loadUrl(online ? ONLINE + "/" : "https://" + HOST + "/index.html");
@@ -250,9 +257,6 @@ public final class StudentActivity extends Activity {
                 "if(authOpen)return;" +
                 "if(document.querySelector('.scrim:not([hidden])')){goBack();return}" +
                 "document.activeElement?.blur();stack.length=0;go(0,true);})()",null);
-    }
-    private void backOrExit() {
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
     @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); web.saveState(state); }
     @Override protected void onPause() { CookieManager.getInstance().flush(); super.onPause(); }

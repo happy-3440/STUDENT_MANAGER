@@ -232,3 +232,10 @@ nav button[data-i='6'] .ic { color:#a48ae8; }
   .keyboard-open .screen{padding-bottom:16px}
   .keyboard-open .scrim{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+@media (pointer: coarse) {
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"] {
+    -webkit-user-select: text; user-select: text;
+  }
+}
