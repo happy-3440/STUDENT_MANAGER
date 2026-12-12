@@ -187,3 +187,32 @@ nav button[data-i='6'] .ic { color:#a48ae8; }
   line-height:1.25;
 }
 #home #gdate { margin-top:0; }
+
+/* Section headings scroll with their content on every screen size. */
+.screen > .hd {
+  position:relative;
+  top:auto;
+  background:transparent;
+}
+.screen > .hd h1,.screen > .hd .sub {
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+/* Keep every weekday visible, including inside narrow cards and forms. */
+.days {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  overflow:visible;
+  margin:0 0 14px;
+  padding:0;
+  max-width:100%;
+}
+.days .dchip {
+  flex:1 0 40px;
+  min-width:40px;
+  max-width:100%;
+  min-height:48px;
+  padding:8px 4px;
+  font-size:12px;
+}

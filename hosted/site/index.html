@@ -1117,10 +1117,6 @@ function go(i,noPush){if(i===cur)return;const old=screens[cur],nw=screens[i];
   enter(nw);requestAnimationFrame(placePill);updateBack()}
 btns.forEach(b=>b.onclick=()=>go(+b.dataset.i));
 $$('[data-go]').forEach(c=>c.onclick=()=>go(+c.dataset.go));
-screens.forEach(screen=>{
-  const heading=$('.hd',screen);
-  if(heading)screen.addEventListener('scroll',()=>heading.classList.toggle('s',screen.scrollTop>12),{passive:true});
-});
 // attendance (subjects entered by the user)
 let subs=[],sel=null;
 try{subs=JSON.parse((window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).getItem('sm_subs')||'[]')}catch(e){}
