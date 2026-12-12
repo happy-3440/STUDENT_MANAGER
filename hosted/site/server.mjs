@@ -263,13 +263,14 @@ const server = http.createServer(async (req,res) => {
       const data = await response.json();
       if (!response.ok || !data.user?.id) return oauthError(res,'Google sign-in could not be completed. Please try again.');
       res.setHeader('Set-Cookie',cookie('sm_google','',0));
-      const {id:sid}=studentAuth.create(data,res);
+      const {id:sid,session:googleSession}=studentAuth.create(data,null);
       const nonce = cookies(req).sm_mobile, mobile = mobileLogins.get(nonce);
       if (!expired(mobile)) {
         mobile.sid=sid;
         res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
         return res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signed in</title><h1>Google sign-in complete</h1><p>Return to Student Manager to continue.</p><a href="studentmanager://signin">Open Student Manager</a>');
       }
+      studentAuth.issue(res,sid,googleSession);
       return redirect(res,'/?signed_in=1');
     }
     if (path === '/auth/github' && githubEnabled) {

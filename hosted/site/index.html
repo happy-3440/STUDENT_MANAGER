@@ -1650,9 +1650,11 @@ function showAuth(){
   auth.getAnimations().forEach(animation=>animation.cancel());
   acard.getAnimations().forEach(animation=>animation.cancel());
   authOpen=true;auth.hidden=false;
+  screens.forEach(screen=>screen.inert=true);$('#nav').inert=true;
 }
 function hideAuth(){
   authOpen=false;auth.hidden=true;
+  screens.forEach(screen=>screen.inert=!screen.classList.contains('on'));$('#nav').inert=false;
   if(cur===0&&!introActive)enter(screens[0]);
 }
 // account widget (top-right of Home)
@@ -2403,7 +2405,7 @@ if(window.studentAccount){
 document.documentElement.classList.remove('booting');
 if(location.hash==='#task'||location.search.includes('task')){
   if($('#intro')){$('#intro').hidden=true;introActive=false}
-  if($('#auth')){$('#auth').hidden=true;authOpen=false}
+  if($('#auth'))hideAuth();
   sess=window.studentAccount?'1':window.studentCloud?'cloud':'guest';try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_session',sess)}catch(e){}
   go(3);
 } else if (!reduce && !location.hash && !location.search.includes('signed_in') && !location.search.includes('mobile_signed_in')) {
