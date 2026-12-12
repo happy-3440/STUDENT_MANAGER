@@ -562,6 +562,9 @@ html.booting body::after{content:"Student Manager";position:fixed;inset:0;displa
 .google-signin{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:12px 18px;border:1px solid #dadce0;border-radius:12px;background:#fff;color:#1f1f1f;text-decoration:none;font:500 15px system-ui;touch-action:manipulation}
 .google-signin:focus-visible{outline:3px solid #80b8ff;outline-offset:4px}
 .google-signin:active{background:#edf3ff}
+.guest-signin{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid #43516a;border-radius:12px;background:transparent;color:#e4edf8;font:500 15px system-ui;cursor:pointer;touch-action:manipulation}
+.guest-signin:focus-visible{outline:3px solid #80b8ff;outline-offset:4px}
+.guest-signin:active{background:#ffffff0d}
 .signin-footnote{font-size:12px;color:#aebed2;text-align:center;line-height:1.7;margin-top:22px}
 .screen,.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media(pointer:coarse){
@@ -921,7 +924,8 @@ html.booting body::after{content:"Student Manager";position:fixed;inset:0;displa
           <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt="">
           <span>Continue with Google</span>
         </a>
-        <p class="signin-footnote">Sign in securely with your Google account.</p>
+        <button class="guest-signin" id="continueGuest" type="button">Continue as guest</button>
+        <p class="signin-footnote">Guest data stays on this device. Sign in with Google to sync.</p>
       </section>
     </div>
   </div>
@@ -1657,6 +1661,11 @@ function hideAuth(){
   screens.forEach(screen=>screen.inert=!screen.classList.contains('on'));$('#nav').inert=false;
   if(cur===0&&!introActive)enter(screens[0]);
 }
+$('#continueGuest').onclick=()=>{
+  sess='guest';
+  try{localStorage.setItem('sm_session','guest')}catch{}
+  hideAuth();drawHome();
+};
 // account widget (top-right of Home)
 async function signOut(){
   if(window.studentSync){
