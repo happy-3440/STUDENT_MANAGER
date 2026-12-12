@@ -155,3 +155,35 @@ nav button[data-i='6'] .ic { color:#a48ae8; }
 .glass,.hero,.wsec-box,.hd.s,nav,.acard,.scrim { backdrop-filter:none; -webkit-backdrop-filter:none; }
 .hd.s,nav { background:var(--bg); }
 .wsec-box::before,.wsec-box::after,.wempty-icon,.water,.orb,.ablob { animation:none; }
+
+/* Keep account controls in their own row and let the home header scroll normally. */
+#home > .hd {
+  position:relative;
+  top:auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+  background:transparent;
+}
+#home .acwrap {
+  position:relative;
+  top:auto;
+  right:auto;
+  justify-self:end;
+  max-width:100%;
+}
+#home .acw {
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-align:start;
+}
+#home .acav { flex-shrink:0; }
+#home .acmenu { top:calc(100% + 8px); }
+#home #greet {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  line-height:1.25;
+}
+#home #gdate { margin-top:0; }
