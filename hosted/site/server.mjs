@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {createStudentSessions} from './student-sessions.mjs';
 import { networkInterfaces } from 'node:os';
 import { randomBytes, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -82,6 +83,8 @@ async function completeLogin(req,res,url) {
 }
 
 const studentSessions = new Map();
+const studentAuth=createStudentSessions({sessions:studentSessions,project:()=>process.env.SUPABASE_URL,
+ key:()=>process.env.SUPABASE_PUBLISHABLE_KEY,secure:origin.startsWith('https:')});
 const mobileLogins = new Map();
 
 setInterval(() => {
@@ -92,8 +95,7 @@ setInterval(() => {
 async function account(req, res, path) {
   const sessionId = cookies(req).sm_student;
   if (path === '/api/v1/auth/logout') {
-    studentSessions.delete(sessionId);
-    res.setHeader('Set-Cookie', cookie('sm_student', '', 0));
+    await studentAuth.logout(req,res);
     return json(res, 200, {});
   }
   const project = process.env.SUPABASE_URL;
@@ -142,12 +144,9 @@ async function account(req, res, path) {
   if (!response.ok) return json(res,response.status,{message:result.msg || result.error_description || 'Account request failed.'});
   if (!result.access_token && registering) return json(res,202,{confirmEmail:true});
   if (!result.access_token || !result.user?.id) return json(res,502,{message:'Please try signing in again.'});
-  const user = {id:result.user.id,email:result.user.email,name:result.user.user_metadata?.name || result.user.email};
-  const sid = unique();
   studentSessions.delete(sessionId);
-  studentSessions.set(sid,{user,accessToken:result.access_token,until:Date.now()+3600000});
-  res.setHeader('Set-Cookie',cookie('sm_student',sid,3600));
-  return json(res,200,{data:{user}});
+  const {session}=studentAuth.create(result,res);
+  return json(res,200,{data:{user:session.user}});
 }
 
 const workspaceKeys = new Set(['sm_subs','sm_sem','sm_slots','sm_hol','sm_can','sm_marks','sm_tasks','sm_notes','sm_routines','sm_daily','sm_focus','sm_practice','sm_expenses','sm_budgets',
@@ -160,7 +159,7 @@ async function workspaceRequest(session, path, options = {}) {
   return response.json();
 }
 async function saveWorkspace(req,res) {
-  const session=studentSessions.get(cookies(req).sm_student);
+  const session=req.student;
   if(expired(session)) return json(res,401,{error:'Sign in again to save to the cloud. Your edits are kept on this device.'});
   if(req.headers.origin!==origin) return json(res,403,{error:'Use Student Manager to save changes.'});
   let body='';
@@ -214,12 +213,13 @@ const server = http.createServer(async (req,res) => {
     res.setHeader('Referrer-Policy','no-referrer');
     if (req.headers.host !== publicHost) return json(res,403,{error:'Open ' + origin + ' to use this app.'});
     const url = new URL(req.url,origin), path = url.pathname;
+    req.student=await studentAuth.resolve(req,res,cookies(req));
     if (path === '/api/workspace' && req.method === 'PATCH') return await saveWorkspace(req,res);
     if (req.method === 'POST') {
       if (req.headers.origin !== origin) return json(res,403,{error:'Use the app to send this request.'});
       if (['/api/v1/auth/recover','/api/v1/auth/password','/api/v1/auth/register','/api/v1/auth/login','/api/v1/auth/logout'].includes(path)) return await account(req,res,path);
       if (path === '/api/study') {
-        if (!localOnly && expired(studentSessions.get(cookies(req).sm_student)) && expired(sessions.get(cookies(req).sm_github))) return json(res,401,{error:'Sign in to your student account to use the study assistant.'});
+        if (!localOnly && expired(req.student) && expired(sessions.get(cookies(req).sm_github))) return json(res,401,{error:'Sign in to your student account to use the study assistant.'});
         return await study(req,res);
       }
       if (path === '/api/github/logout') {
@@ -230,7 +230,7 @@ const server = http.createServer(async (req,res) => {
     if (req.method !== 'GET') return json(res,405,{error:'Unsupported request method.'});
     if (path === '/api/services') {
       const user = sessions.get(cookies(req).sm_github);
-      const student = studentSessions.get(cookies(req).sm_student);
+      const student = req.student;
       return json(res,200,{student:expired(student) ? null : student.user,ai:Boolean(apiKey),github:githubEnabled,githubUser:expired(user) ? null : user.login,githubId:expired(user) ? null : user.id});
     }
     if (path === '/auth/mobile/claim') {
@@ -238,7 +238,7 @@ const server = http.createServer(async (req,res) => {
       if (expired(entry)) {mobileLogins.delete(nonce);return json(res,400,{error:'Please start Google sign-in from the app again.'});}
       if (!entry.sid) return redirect(res,'/');
       mobileLogins.delete(nonce);
-      res.setHeader('Set-Cookie',cookie('sm_student',entry.sid,3600));
+      studentAuth.issue(res,entry.sid,studentSessions.get(entry.sid));
       return redirect(res,'/?mobile_signed_in=1');
     }
     if (path === '/auth/google' && process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY) {
@@ -262,16 +262,15 @@ const server = http.createServer(async (req,res) => {
       });
       const data = await response.json();
       if (!response.ok || !data.user?.id) return oauthError(res,'Google sign-in could not be completed. Please try again.');
-      const user = {id:data.user.id,email:data.user.email,name:data.user.user_metadata?.full_name || data.user.email};
-      const sid=unique(); studentSessions.set(sid,{user,accessToken:data.access_token,until:Date.now()+3600000});
-      res.setHeader('Set-Cookie',[cookie('sm_google','',0),cookie('sm_student',sid,3600)]);
+      res.setHeader('Set-Cookie',cookie('sm_google','',0));
+      const {id:sid}=studentAuth.create(data,res);
       const nonce = cookies(req).sm_mobile, mobile = mobileLogins.get(nonce);
       if (!expired(mobile)) {
         mobile.sid=sid;
         res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
         return res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signed in</title><h1>Google sign-in complete</h1><p>Return to Student Manager to continue.</p><a href="studentmanager://signin">Open Student Manager</a>');
       }
-      return redirect(res,'/');
+      return redirect(res,'/?signed_in=1');
     }
     if (path === '/auth/github' && githubEnabled) {
       const state = unique(), verifier = unique(), authorize = new URL('https://github.com/login/oauth/authorize');
@@ -285,7 +284,7 @@ const server = http.createServer(async (req,res) => {
     if (!file) return json(res,404,{error:'Page unavailable.'});
     let body = await readFile(new URL('./'+file[0],import.meta.url));
     if (file[1] === 'text/html') {
-      const session = studentSessions.get(cookies(req).sm_student);
+      const session = req.student;
       if (!expired(session)) {
         const prefix = JSON.stringify('student:' + encodeURIComponent(session.user.id) + ':');
         const scope = '<script>(()=>{const storage=window.localStorage,prefix='+prefix+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>storage.getItem(prefix+k),setItem:(k,v)=>storage.setItem(prefix+k,v),removeItem:k=>storage.removeItem(prefix+k)}})})();</script>';
@@ -298,7 +297,7 @@ const server = http.createServer(async (req,res) => {
         }catch{
           sync='<script>addEventListener("DOMContentLoaded",()=>{const p=document.createElement("p");p.textContent="Cloud storage is unavailable. Changes stay on this device until you reload and reconnect.";p.style.cssText="position:fixed;bottom:100px;background:#542b1e;color:white;z-index:99999;padding:12px";document.body.append(p)})</script>';
         }
-        body = body.toString().replace(/<head[^>]*>/i, tag => tag + scope + sync);
+        body = body.toString().replace(/<head[^>]*>/i, tag => tag + scope + '<script>window.studentAccount='+JSON.stringify(session.user).replace(/</g,'\\u003c')+'</script>' + sync);
       }
     }
     res.writeHead(200,{'Content-Type':file[1]});res.end(body);

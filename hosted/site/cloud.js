@@ -75,7 +75,7 @@
     }catch(e){warning=e.message;show('Saved on this device. '+warning);button('Retry',flush);}
     finally{busy=false;}
   }
-  if(mode==='student')window.studentSync={id,storage,flush};else window.studentCloud={id,storage,flush};
+  if(mode==='student')window.studentSync={id,storage,flush,hasPending:()=>[...serverFields].some(key=>pending(key))};else window.studentCloud={id,storage,flush};
   if(mode==='student'){
     if(!localStorage.getItem('notes-cloud-migrated')){
       try{

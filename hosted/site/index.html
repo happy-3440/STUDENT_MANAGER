@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="booting">
 <head>
 <script>if(new URLSearchParams(location.hash.slice(1)).get('type')==='recovery')location.replace('/reset-password'+location.hash)</script>
 <meta charset="utf-8">
@@ -549,6 +549,33 @@ button.chk{background:none;color:transparent;padding:0;font:inherit;cursor:point
 .del-btn-block:active{transform:scale(.97)}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+
+html.booting .screen,html.booting nav,html.booting #auth{visibility:hidden}
+html.booting body::after{content:"Student Manager";position:fixed;inset:0;display:grid;place-items:center;background:#0f1420;color:#eef2fb;z-index:999999;font:600 20px system-ui}
+#auth{background:#0f1420}
+#auth .astage{perspective:none}
+#auth .google-card{width:min(420px,100%);padding:38px 28px;border-radius:28px;background:#182131;border:1px solid #2c394d;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 20px 60px #0003;will-change:auto;transform:none}
+.signin-mark{border-radius:17px;margin-bottom:18px}
+.signin-product{font-size:14px;color:#aebed2;margin-bottom:18px}
+#auth h1{font-size:32px;line-height:1.25;font-weight:600;letter-spacing:-1px}
+.signin-description{font-size:14px;line-height:1.8;color:#aebed2;margin:16px 0 30px}
+.google-signin{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:12px 18px;border:1px solid #dadce0;border-radius:12px;background:#fff;color:#1f1f1f;text-decoration:none;font:500 15px system-ui;touch-action:manipulation}
+.google-signin:focus-visible{outline:3px solid #80b8ff;outline-offset:4px}
+.google-signin:active{background:#edf3ff}
+.signin-footnote{font-size:12px;color:#aebed2;text-align:center;line-height:1.7;margin-top:22px}
+.screen,.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media(pointer:coarse){
+  .glass,.hero,nav,.acw,.acmenu,.scrim,.sheet,.hd.s{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  nav,.sheet{background:var(--bg)}
+  .scrim{background:rgba(5,8,16,.72)}
+  .blob{filter:blur(32px);will-change:auto}
+  .hd{transition:background .18s}
+  .press:active{transform:scale(.985)}
+}
+.keyboard-open .blob{visibility:hidden}
+.keyboard-open .sheet{scroll-behavior:auto}
+@media(prefers-reduced-motion:reduce){.google-signin{transition:none}}
+
 </style>
 <link rel="stylesheet" href="student.css">
 </head>
@@ -884,46 +911,18 @@ button.chk{background:none;color:transparent;padding:0;font:inherit;cursor:point
   </div>
 
   <div id="auth" hidden>
-    <div class="aurora"></div><i class="ablob a1"></i><i class="ablob a2"></i>
     <div class="astage">
-      <div class="acard" id="acard">
-        <i class="sheen"></i>
-        <div class="amark">SM</div>
-        <h1 id="atitle" style="font-size:26px;font-weight:300"><b>Welcome back</b></h1>
-        <div class="sub" id="asub" style="margin-bottom:16px"></div>
-        <div class="seg" id="atabs" role="tablist"><button type="button" data-m="login" role="tab">Log in</button><button type="button" data-m="signup" role="tab">Create account</button></div>
-        <label class="field" id="fnamew">Your name<input id="aname" autocomplete="name" maxlength="40" placeholder="e.g. Soumya Sharma"></label>
-        <label class="field">Email<input id="aemail" type="email" inputmode="email" autocomplete="email" placeholder="you@college.edu"></label>
-        <label class="field">Password<div class="pw"><input id="apass" type="password" autocomplete="current-password" placeholder="At least 8 characters"><button id="ashow" type="button" aria-pressed="false">Show</button></div></label>
-        <button class="lnk" id="aforgotlink" type="button" style="text-align:right;width:100%">Forgot password?</button>
-        <div class="err" id="aerr" role="alert"></div>
-        <button class="btn press prim" id="asubmit" type="button" style="width:100%">Log in</button>
-        <a class="action" href="/auth/google">Continue with Google</a>
-        <a class="action" id="welcomeGitHub" href="/auth/github" hidden>Continue with GitHub · Code Studio</a>
-        <button class="lnk" id="aguest" type="button" style="width:100%;text-align:center">Continue without an account</button>
-
-
-        <div id="aforgot" hidden>
-          <div id="fpStep1">
-            <div class="sub" style="margin-bottom:14px">Enter the email on your account and we'll send a one-time code to it.</div>
-            <label class="field">Email<input id="fpEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@college.edu"></label>
-          </div>
-          <div id="fpStep2" hidden>
-            <div class="sub" id="fpSentTo" style="margin-bottom:10px"></div>
-            <div class="glass" id="fpDemoCode" style="margin-bottom:14px;text-align:center"></div>
-            <label class="field">6-digit code<input id="fpOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></label>
-            <button class="lnk" id="fpResend" type="button">Resend code</button>
-          </div>
-          <div id="fpStep3" hidden>
-            <div class="sub" style="margin-bottom:14px">Code verified. Set a new password.</div>
-            <label class="field">New password<input id="fpPass1" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
-            <label class="field">Confirm new password<input id="fpPass2" type="password" autocomplete="new-password" placeholder="Re-enter the password"></label>
-          </div>
-          <div class="err" id="fperr" role="alert"></div>
-          <button class="btn press prim" id="fpAction" type="button" style="width:100%"></button>
-          <button class="lnk" id="fpBack" type="button" style="width:100%;text-align:center">‹ Back to log in</button>
-        </div>
-      </div>
+      <section class="acard google-card" id="acard" aria-labelledby="atitle">
+        <img class="signin-mark" src="/icon-192.png" width="64" height="64" alt="">
+        <p class="signin-product">Student Manager</p>
+        <h1 id="atitle">Your student life,<br>in one place.</h1>
+        <p class="signin-description">Keep your notes, plans and progress together across your devices.</p>
+        <a class="google-signin" id="googleSignIn" href="/auth/google">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt="">
+          <span>Continue with Google</span>
+        </a>
+        <p class="signin-footnote">Sign in securely with your Google account.</p>
+      </section>
     </div>
   </div>
 
@@ -1048,15 +1047,36 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 // When the keyboard opens and shrinks the screen, bring whatever field
 // you just tapped back into view inside its form, instead of leaving it
 // hidden behind the keyboard or off the top of the screen.
-document.addEventListener('focusin',e=>{
-  const el=e.target,sheet=el.closest('.sheet');
-  if(!sheet||!(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'))return;
-  setTimeout(()=>el.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'}),250)
-},true);
-function setVH(){if(window.visualViewport && window.visualViewport.scale>1.01)return;const h=(window.visualViewport?window.visualViewport.height:window.innerHeight);
-  document.documentElement.style.setProperty('--vh',(h*0.01)+'px')}
-setVH();addEventListener('resize',setVH);addEventListener('orientationchange',()=>setTimeout(setVH,60));
-if(window.visualViewport)window.visualViewport.addEventListener('resize',setVH);
+let viewportFrame=0,viewportHeight=0,focusTimer=0;
+function focusAfterSheet(selector){
+  setTimeout(()=>{
+    const field=$(selector);
+    if(field?.getClientRects().length)field.focus({preventScroll:true});
+  },reduce?0:250);
+}
+function revealFocusedField(){
+  clearTimeout(focusTimer);
+  focusTimer=setTimeout(()=>{
+    const field=document.activeElement;
+    if(!field?.closest('.sheet') || !field.matches('input,textarea,select'))return;
+    const bounds=field.getBoundingClientRect(),height=window.visualViewport?.height || innerHeight;
+    if(bounds.bottom>height-24 || bounds.top<16)field.scrollIntoView({block:'center',behavior:'auto'});
+  },100);
+}
+document.addEventListener('focusin',revealFocusedField,true);
+function setVH(){
+  if(viewportFrame)return;
+  viewportFrame=requestAnimationFrame(()=>{
+    viewportFrame=0;
+    if(window.visualViewport?.scale>1.01)return;
+    const height=Math.round(window.visualViewport?.height || innerHeight);
+    if(height!==viewportHeight){viewportHeight=height;document.documentElement.style.setProperty('--vh',height*.01+'px')}
+    document.documentElement.classList.toggle('keyboard-open',innerHeight-height>120);
+    revealFocusedField();
+  });
+}
+setVH();addEventListener('resize',setVH,{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',setVH,{passive:true});
 const screens=['home','acad','att','task','remember','life','ai','code'].map(id=>$('#'+id));
 const btns=$$('#nav button'),pill=$('#pill'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let cur=0,stack=[],introActive=false,authOpen=false;
@@ -1089,7 +1109,7 @@ function go(i,noPush){if(i===cur)return;const old=screens[cur],nw=screens[i];
   old.inert=true;nw.inert=false;
   old.getAnimations().forEach(animation=>animation.cancel());
   old.classList.remove('on');
-  if(!reduce)nw.animate([{transform:'translateY(4px)'},{transform:'none'}],{duration:105,easing:'ease-out'});
+  if(!reduce){nw.getAnimations().forEach(animation=>animation.cancel());nw.animate([{opacity:.65,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:180,easing:'cubic-bezier(.2,.7,.3,1)'});}
   enter(nw);requestAnimationFrame(placePill);updateBack()}
 btns.forEach(b=>b.onclick=()=>go(+b.dataset.i));
 $$('[data-go]').forEach(c=>c.onclick=()=>go(+c.dataset.go));
@@ -1200,8 +1220,8 @@ $('#del').onclick=()=>{const d=$('#del');if(!delArm){delArm=true;d.textContent='
 // add-subject sheet
 const scrim=$('#scrim'),sheetEl=$('#sheet');
 function openSheet(){['#fname','#fteacher','#fcred'].forEach(i=>$(i).value='');$('#freq').value=75;$('#ferr').textContent='';scrim.hidden=false;
-  if(!reduce)sheetEl.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'});
-  $('#fname').focus()}
+  if(!reduce)sheetEl.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  focusAfterSheet('#fname')}
 function closeSheet(){if(reduce){scrim.hidden=true;return}
   sheetEl.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:140,easing:'ease-in'}).onfinish=()=>scrim.hidden=true}
 $('#addsub').onclick=openSheet;$('#fcancel').onclick=closeSheet;
@@ -1245,7 +1265,7 @@ function openClass(subjId,day){
   if(!subs.length){view='s';sel=null;drawAtt();return}
   const cs=$('#cs');cs.textContent='';subs.forEach(x=>cs.add(new Option(x.name+' ('+x.teacher+')',x.id)));cs.value=subjId||subs[0].id;
   pick=new Set(isHol(day)?[]:[day]);lastT={s:540,e:600};times={};pick.forEach(d=>times[d]={...lastT});drawPick();drawTimes();$('#cerr').textContent='';scrim2.hidden=false;
-  if(!reduce)sheet2.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'})}
+  if(!reduce)sheet2.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'})}
 function closeClass(){if(reduce){scrim2.hidden=true;return}
   sheet2.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:140,easing:'ease-in'}).onfinish=()=>scrim2.hidden=true}
 $('#addcls').onclick=()=>openClass(null,dayI);$('#addwk').onclick=()=>openClass(sel,dayI);$('#ccancel').onclick=closeClass;
@@ -1264,7 +1284,7 @@ const scrim3=$('#scrim3'),sheet3=$('#sheet3');let cslot=null;
 function openCancel(sl,key){cslot=sl;const x=subs.find(y=>y.id===sl.subj);
   $('#kinfo').textContent=x.name+' · '+DF[sl.day]+', '+fmt(sl.start)+' – '+fmt(sl.end);
   $('#kdate').value=key||nextKey(sl.day);$('#kreason').value='';$('#kerr').textContent='';scrim3.hidden=false;
-  if(!reduce)sheet3.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'})}
+  if(!reduce)sheet3.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'})}
 function closeCancel(){if(reduce){scrim3.hidden=true;return}
   sheet3.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:140,easing:'ease-in'}).onfinish=()=>scrim3.hidden=true}
 $('#kcancel').onclick=closeCancel;
@@ -1295,7 +1315,7 @@ function drawSem(){const c=$('#semcard');c.textContent='';
 const scrim4=$('#scrim4'),sheet4=$('#sheet4');
 const sn=$('#semnum');for(let i=1;i<=12;i++)sn.add(new Option('Semester '+i,i));
 function openSem(){sn.value=sem?sem.num:1;$('#semstart').value=sem?sem.start:'';$('#semend').value=sem?sem.end:'';$('#semerr').textContent='';scrim4.hidden=false;
-  if(!reduce)sheet4.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'})}
+  if(!reduce)sheet4.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'})}
 function closeSem(){if(reduce){scrim4.hidden=true;return}
   sheet4.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:140,easing:'ease-in'}).onfinish=()=>scrim4.hidden=true}
 $('#semcancel').onclick=closeSem;
@@ -1543,7 +1563,7 @@ function startIntro(){
   if(introAbort)introAbort.abort();cancelAnimationFrame(introRaf);if(!SC)prepScene();
   intro.getAnimations().forEach(a=>a.cancel());intro.hidden=false;intro.style.opacity='';introActive=true;appEl.classList.add('intro-on');
   const ac=introAbort=new AbortController(),sg={signal:ac.signal},cv=$('#icv'),ctx=cv.getContext('2d',{alpha:false});
-  let W=intro.clientWidth,H=intro.clientHeight,rs=Math.min(devicePixelRatio||1,1.75),S=1,gFlash,gM1,gM2,gGlow,gPortal;
+  let W=intro.clientWidth,H=intro.clientHeight,rs=Math.min(devicePixelRatio||1,matchMedia("(pointer:coarse)").matches?1.25:1.75),S=1,gFlash,gM1,gM2,gGlow,gPortal;
   const sky=document.createElement('canvas');sky.width=Math.ceil(W/2);sky.height=Math.ceil(H/2);
   {const x=sky.getContext('2d'),g=x.createLinearGradient(0,0,0,sky.height);g.addColorStop(0,'#040813');g.addColorStop(.55,'#0b1830');g.addColorStop(1,'#16304a');x.fillStyle=g;x.fillRect(0,0,sky.width,sky.height);
    x.globalCompositeOperation='lighter';[[.3,.24,.6,'63,208,201',.55],[.76,.18,.5,'124,140,255',.5],[.5,.5,.7,'40,90,140',.35]].forEach(([fx,fy,r,c,al])=>{
@@ -1569,7 +1589,7 @@ function startIntro(){
   const ridge=(pts,fill,stroke)=>{ctx.beginPath();ctx.moveTo(pts[0][0],1700);for(let i=0;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.lineTo(pts[pts.length-1][0],1700);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
     if(stroke){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke()}};
   function tick(now){const dt=Math.min(50,now-last);last=now;const p0=p;
-    if(!reduce){p=Math.min(1,p+dt/2700+vel*dt);vel*=.92}
+    if(!reduce){p=Math.min(1,p+dt/4200+vel*dt);vel*=.92}
     ema=ema*.9+dt*.1;if(++frames>40&&ema>26&&rs>1){rs=1;size();frames=0}
     cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;
     const D=Math.pow(p,1.7),q=Math.max(0,(p-.8)/.2),Z=1+q*q*q*12;
@@ -1622,55 +1642,25 @@ async function apiFetch(path,options,onSlow){
     return{ok:resp.ok,status:resp.status,body};
   }catch(e){clearTimeout(slowTimer);return{ok:false,status:0,body:null,networkError:true}}}
 
-const auth=$('#auth'),acard=$('#acard');let acct=null,sess=null,authMode='login';
-try{acct=JSON.parse((window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).getItem('sm_acct')||'null')}catch(e){}
+const auth=$('#auth'),acard=$('#acard');let acct=window.studentAccount || null,sess=null;
+
 const signedIn=()=>sess==='cloud'||sess==='github'||sess==='guest'||(sess==='1'&&!!acct);
 function firstName(){if(sess==='github')return githubLogin;return acct&&acct.name&&sess==='1'?acct.name.split(' ')[0]:''}
-function setMode(m){authMode=m;$('#aforgotlink').hidden=m!=='login';
-  $$('#atabs button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
-  $('#fnamew').hidden=m!=='signup';$('#atitle b').textContent=m==='signup'?'Create your account':'Welcome back';
-  $('#asub').textContent=m==='signup'?'Your campus. Your progress. Your life — organized.':'Log in to pick up where you left off.';
-  $('#asubmit').textContent=m==='signup'?'Create account':'Log in';$('#apass').autocomplete=m==='signup'?'new-password':'current-password';$('#aerr').textContent='';$('#aerr').style.color=''}
-function showAuth(){setMode(acct?'login':'signup');['#aname','#aemail','#apass'].forEach(i=>$(i).value='');if(acct)$('#aemail').value=acct.email;
-  auth.getAnimations().forEach(a=>a.cancel());acard.getAnimations().forEach(a=>a.cancel());authOpen=true;auth.hidden=false;closeForgot(true)}
-function hideAuth(){authOpen=false;if(cur===0)enter(screens[0]);
-
-  auth.animate([{opacity:1},{opacity:0}],{duration:reduce?1:140,fill:'forwards'}).onfinish=()=>{auth.hidden=true;auth.getAnimations().forEach(a=>a.cancel());acard.getAnimations().forEach(a=>a.cancel())}}
-function welcome(){$('#apass').value='';if(reduce){hideAuth();return}
-  acard.animate([{transform:acard.style.transform||'none',opacity:1,filter:'none'},{transform:'scale(1.08) translateY(-14px)',opacity:0,filter:'blur(8px)'}],{duration:180,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
-  setTimeout(hideAuth,100)}
-async function submitAuth(){
-  const err=$('#aerr'),email=$('#aemail').value.trim().toLowerCase(),pw=$('#apass').value,name=$('#aname').value.trim(),btn=$('#asubmit');
-  if(authMode==='signup'&&!name){err.textContent='Enter your name.';$('#aname').focus();return}
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Enter a valid email address.';$('#aemail').focus();return}
-  if(authMode==='signup'&&pw.length<8){err.textContent='Use at least 8 characters for your password.';$('#apass').focus();return}
-  if(!pw){err.textContent='Enter your password.';$('#apass').focus();return}
-  btn.disabled=true;const original=btn.textContent;btn.textContent=authMode==='signup'?'Creating account…':'Logging in…';err.textContent='';err.style.color='';
-  const path=authMode==='signup'?'/auth/register':'/auth/login';
-  const payload=authMode==='signup'?{name,email,password:pw}:{email,password:pw};
-  const res=await apiFetch(path,{method:'POST',body:JSON.stringify(payload)},()=>{err.style.color='var(--mute)';err.textContent='Waking up the server — this can take up to a minute the first time.'});
-  btn.textContent=original;btn.disabled=false;err.style.color='';
-  if(res.networkError){err.textContent="Can't reach the server. Check your connection, or it may still be waking up — try again.";return}
-  if(!res.ok){
-    const msg=(res.body&&res.body.message)?res.body.message:(res.status===409?'An account with this email already exists.':res.status===401?'Email or password is incorrect.':'Something went wrong. Try again.');
-    err.textContent=msg;return}
-  if(res.body?.confirmEmail){
-    setMode('login');$('#apass').value='';$('#apass').type='password';$('#ashow').textContent='Show';$('#ashow').setAttribute('aria-pressed','false');
-    err.style.color='var(--mute)';err.textContent='Check your inbox or spam folder for the confirmation link. After confirming, return here to log in. You can also continue as a guest.';return}
-  const d=res.body?.data;
-  if(!d?.user?.id){err.textContent='The account service did not return a profile. Try again.';return}
-  if(API_BASE==='/api/v1' && !window.studentHosted){location.reload();return}
-  acct={id:d.user.id,name:d.user.name,email:d.user.email};
-  try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_acct',JSON.stringify(acct));(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_access',d.accessToken || '');(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_refresh',d.refreshToken || '')}catch(e){}
-  sess='1';try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_session','1')}catch(e){}
-  welcome()}
-$$('#atabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-$('#asubmit').onclick=submitAuth;
-auth.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')submitAuth()});
-$('#ashow').onclick=()=>{const i=$('#apass'),on=i.type==='password';i.type=on?'text':'password';$('#ashow').textContent=on?'Hide':'Show';$('#ashow').setAttribute('aria-pressed',on)};
-$('#aguest').onclick=()=>{sess='guest';try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_session','guest')}catch(e){}$('#apass').value='';auth.hidden=true;authOpen=false;go(0,true);drawHome()};
+function showAuth(){
+  auth.getAnimations().forEach(animation=>animation.cancel());
+  acard.getAnimations().forEach(animation=>animation.cancel());
+  authOpen=true;auth.hidden=false;
+}
+function hideAuth(){
+  authOpen=false;auth.hidden=true;
+  if(cur===0&&!introActive)enter(screens[0]);
+}
 // account widget (top-right of Home)
 async function signOut(){
+  if(window.studentSync){
+    await window.studentSync.flush();
+    if(window.studentSync.hasPending()){showUndoToast('Wait for your changes to sync before signing out.');return}
+  }
   if(githubLogin && !await disconnectGitHub())return;
   sessionStorage.removeItem('sm_studio_return');
   const rt=(()=>{try{return (window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).getItem('sm_refresh')}catch(e){return null}})();
@@ -1690,71 +1680,13 @@ function drawAcctW(){const w=$('#acw'),m=$('#acmenu');m.hidden=true;w.textConten
   if(isUser||isGuest||isGitHub){const av=document.createElement('span');av.className='acav';
     av.textContent=isGitHub?githubLogin.slice(0,2).toUpperCase():isUser?(acct.name||'U').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():'G';
     w.append(av,document.createTextNode(isGitHub?'@'+githubLogin:isUser?(firstName()||'Account'):'Guest'));w.setAttribute('aria-label','Account menu')}
-  else{w.append(document.createTextNode('Sign in'));w.setAttribute('aria-label','Sign in or create an account')}
+  else{w.append(document.createTextNode('Sign in'));w.setAttribute('aria-label','Sign in with Google')}
   m.textContent='';
   const add=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{m.hidden=true;fn()};m.append(b)};
   if(isUser||isGuest||isGitHub){add('Replay opening animation',startIntro);add('Sign out',signOut)}
-  else{add('Sign in',()=>showAuth());add('Create account',()=>{showAuth();setMode('signup')})}
+  else{add('Sign in with Google',showAuth)}
   w.onclick=()=>{m.hidden=!m.hidden}}
 document.addEventListener('pointerdown',e=>{const wrap=$('.acwrap');if(wrap&&!wrap.contains(e.target))$('#acmenu').hidden=true});
-// forgot password: email -> one-time code -> new password.
-// No real email server exists in this prototype, so the code is shown
-// on-screen with a clear "demo" label instead of pretending it was sent.
-let fpStage=0,fpOtp=null,fpOtpExp=0,fpAttempts=0,fpLock=0,fpResendAt=0;
-function showFields(on){['atabs','fnamew','aemail','aforgotlink'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=!on});
-  $$('.acard>.field').forEach(f=>{if(f.id!=='fnamew'&&!f.contains($('#fpEmail')))f.hidden=!on});
-  $('#asubmit').hidden=!on;$('#aguest').hidden=!on;$('#aerr').hidden=!on}
-function openForgot(){fpStage=1;fpOtp=null;fpAttempts=0;fpLock=0;
-  showFields(false);$('#aforgot').hidden=false;$('#atitle b').textContent='Reset your password';$('#asub').textContent='';
-  $('#fpEmail').value=acct?acct.email:'';$('#fperr').textContent='';drawForgotStep()}
-function closeForgot(silent){fpStage=0;$('#aforgot').hidden=true;showFields(true);if(!silent)setMode(authMode)}
-function drawForgotStep(){
-  $('#fpStep1').hidden=fpStage!==1;$('#fpStep2').hidden=fpStage!==2;$('#fpStep3').hidden=fpStage!==3;
-  const btn=$('#fpAction');$('#fperr').textContent='';
-  if(fpStage===1){btn.textContent='Send code';setTimeout(()=>$('#fpEmail').focus(),0)}
-  else if(fpStage===2){btn.textContent='Verify code';$('#fpSentTo').textContent='Code for '+fpOtp.email;
-    $('#fpDemoCode').innerHTML="<div class=\"lbl\" style=\"margin:0 0 6px\">Demo mode: this prototype can't send real email, so here's the code it would have sent</div><div class=\"num\" style=\"font-size:30px;letter-spacing:.1em\">"+fpOtp.code+"</div>";
-    $('#fpOtp').value='';setTimeout(()=>$('#fpOtp').focus(),0)}
-  else if(fpStage===3){btn.textContent='Reset password';$('#fpPass1').value='';$('#fpPass2').value='';setTimeout(()=>$('#fpPass1').focus(),0)}}
-$('#aforgotlink').onclick=async()=>{
-  const email=$('#aemail').value.trim(), err=$('#aerr');
-  if(!email){err.textContent='Enter your account email first.';$('#aemail').focus();return}
-  const button=$('#aforgotlink');button.disabled=true;
-  const result=await apiFetch('/auth/recover',{method:'POST',body:JSON.stringify({email})});
-  button.disabled=false;
-  err.textContent=result.ok?'If an account exists, check your inbox and spam for the password reset email.':result.body?.message || 'Could not request a password reset.';
-};
-$('#fpBack').onclick=()=>closeForgot(false);
-async function sendCode(){
-  const email=$('#fpEmail').value.trim().toLowerCase(),err=$('#fperr');
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Enter a valid email address.';$('#fpEmail').focus();return}
-  if(!acct||email!==acct.email.toLowerCase()){err.textContent='No account in this browser uses that email.';return}
-  fpOtp={email,code:String(Math.floor(100000+Math.random()*900000))};fpOtpExp=Date.now()+5*60000;fpAttempts=0;fpResendAt=Date.now()+20000;
-  fpStage=2;drawForgotStep();if(navigator.vibrate)navigator.vibrate(12)}
-function verifyCode(){
-  const v=$('#fpOtp').value.trim(),err=$('#fperr');
-  if(Date.now()<fpLock){err.textContent='Too many tries. Wait '+Math.ceil((fpLock-Date.now())/1000)+' seconds.';return}
-  if(!fpOtp||Date.now()>fpOtpExp){err.textContent='That code expired. Tap Resend code to get a new one.';return}
-  if(!/^\d{6}$/.test(v)){err.textContent='Enter the 6-digit code.';return}
-  if(v!==fpOtp.code){fpAttempts++;if(fpAttempts>=5){fpLock=Date.now()+30000;fpAttempts=0;err.textContent='Too many tries. Wait 30 seconds.'}else err.textContent='That code is incorrect.';return}
-  fpStage=3;drawForgotStep()}
-async function resetPassword(){
-  const p1=$('#fpPass1').value,p2=$('#fpPass2').value,err=$('#fperr');
-  if(p1.length<8){err.textContent='Use at least 8 characters for your password.';$('#fpPass1').focus();return}
-  if(p1!==p2){err.textContent="The passwords don't match.";$('#fpPass2').focus();return}
-  const salt=[...crypto.getRandomValues(new Uint8Array(16))].join('-');
-  acct={...acct,salt,hash:await hashPw(p1,salt)};try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_acct',JSON.stringify(acct))}catch(e){}
-  sess='1';try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_session','1')}catch(e){}
-  fpOtp=null;fpStage=0;authFails=0;welcome()}
-$('#fpResend').onclick=()=>{const err=$('#fperr');if(Date.now()<fpResendAt){err.textContent='Wait a few seconds before requesting another code.';return}sendCode()};
-$('#fpAction').onclick=()=>{if(fpStage===1)sendCode();else if(fpStage===2)verifyCode();else if(fpStage===3)resetPassword()};
-$('#aforgot').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')$('#fpAction').click()});
-pointerTilt(auth,acard,(x,y)=>{
-  if(authOpen&&!introActive&&!acard.getAnimations().length){
-    acard.style.transform='rotateY('+x*4+'deg) rotateX('+(-y*4)+'deg)';
-    acard.style.setProperty('--gx',(50+x*40)+'%');acard.style.setProperty('--gy',(50+y*40)+'%');
-  }
-});
 // smart wallet: documents (organized, no sensitive ID numbers asked for)
 // and cards (last 4 digits only — never the full card number or CVV)
 let docs=[],cards=[];
@@ -2011,8 +1943,8 @@ function openDoc(id){editDoc=id;dDelArm=false;const d=id?docs.find(z=>z.id===id)
   }
   const delBtn=$('#ddelete');
   delBtn.hidden=!d;delBtn.textContent='🗑️ Delete document';
-  scrim7.hidden=false;if(!reduce)sheet7.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'});
-  setTimeout(()=>$('#dname').focus(),reduce?0:160)}
+  scrim7.hidden=false;if(!reduce)sheet7.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  focusAfterSheet('#dname')}
 function closeDoc(){if(reduce){scrim7.hidden=true;return}
   sheet7.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:140,easing:'ease-in'}).onfinish=()=>scrim7.hidden=true}
 function drawDPreview(){const p=$('#dpreview');p.textContent='';p.hidden=!dPhoto;$('#dremovephoto').hidden=!dPhoto;
@@ -2088,8 +2020,8 @@ function openCard(id){editCard=id;cDelArm=false;const x=id?cards.find(z=>z.id===
   }
   const delBtn=$('#cdelete');
   delBtn.hidden=!x;delBtn.textContent='🗑️ Delete card';
-  scrim8.hidden=false;if(!reduce)sheet8.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'});
-  setTimeout(()=>$('#cnick').focus(),reduce?0:160)}
+  scrim8.hidden=false;if(!reduce)sheet8.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  focusAfterSheet('#cnick')}
 function closeCard(){if(reduce){scrim8.hidden=true;return}
   sheet8.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:140,easing:'ease-in'}).onfinish=()=>scrim8.hidden=true}
 $('#ccancel2').onclick=closeCard;
@@ -2162,8 +2094,8 @@ function openBudget(){const mk=curMonthKey(),b=budgets[mk];
   $('#sheet9t').textContent=b!=null?'Edit budget':'Set budget';
   $('#budgetsub').textContent='For '+new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   $('#bamt').value=b!=null?b:'';$('#berr').textContent='';scrim9.hidden=false;
-  if(!reduce)sheet9.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'});
-  setTimeout(()=>$('#bamt').focus(),reduce?0:160)}
+  if(!reduce)sheet9.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  focusAfterSheet('#bamt')}
 function closeBudget(){if(reduce){scrim9.hidden=true;return}
   sheet9.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:140,easing:'ease-in'}).onfinish=()=>scrim9.hidden=true}
 $('#editbudget').onclick=openBudget;$('#bcancel').onclick=closeBudget;
@@ -2176,8 +2108,8 @@ $('#bsave').onclick=()=>{const v=$('#bamt').value.trim(),err=$('#berr');
 // add-expense sheet
 const scrim10=$('#scrim10'),sheet10=$('#sheet10');
 function openExpense(){$('#eamt').value='';$('#ecat').value='';$('#edate').value=keyOf(new Date());$('#enote').value='';$('#eerr').textContent='';
-  scrim10.hidden=false;if(!reduce)sheet10.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'});
-  setTimeout(()=>$('#eamt').focus(),reduce?0:160)}
+  scrim10.hidden=false;if(!reduce)sheet10.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  focusAfterSheet('#eamt')}
 function closeExpense(){if(reduce){scrim10.hidden=true;return}
   sheet10.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:140,easing:'ease-in'}).onfinish=()=>scrim10.hidden=true}
 $('#addexpense').onclick=openExpense;$('#ecancel').onclick=closeExpense;
@@ -2249,8 +2181,8 @@ function openNote(id){editId=id;nDelArm=false;const n=id?notes.find(z=>z.id===id
   $('#sheet6t b').textContent=n?'Edit note':'New note';
   $('#ntitle').value=n?n.title:'';$('#nbody').value=n?n.body:'';nColor=n?n.color:'d';nPin=n?n.pinned:false;
   drawSw();drawPinBtn();$('#nerr').textContent='';$('#ndelete').hidden=!n;$('#ndelete').textContent='Delete note';
-  scrim6.hidden=false;if(!reduce)sheet6.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'});
-  setTimeout(()=>$('#ntitle').focus(),reduce?0:160)}
+  scrim6.hidden=false;if(!reduce)sheet6.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  focusAfterSheet('#ntitle')}
 function closeNote(){if(reduce){scrim6.hidden=true;return}
   sheet6.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:140,easing:'ease-in'}).onfinish=()=>scrim6.hidden=true}
 $('#newnote').onclick=()=>openNote(null);$('#ncancel').onclick=closeNote;
@@ -2423,8 +2355,8 @@ function openTask(){
   }
   const sl=$('#tsub');sl.textContent='';sl.add(new Option('No subject',''));subs.forEach(x=>sl.add(new Option(x.name,x.id)));
   $('#terr').textContent='';scrim5.hidden=false;
-  if(!reduce)sheet5.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.34,1.25,.5,1)'});
-  $('#tname').focus();
+  if(!reduce)sheet5.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.7,.3,1)'});
+  focusAfterSheet('#tname');
 }
 
 function closeTask(){
@@ -2458,20 +2390,23 @@ $('#tsave').onclick=()=>{
 </script>
 <script src="student.js"></script>
 <script>
-addEventListener('resize',placePill);
+let navWidth=innerWidth;addEventListener('resize',()=>{if(innerWidth!==navWidth){navWidth=innerWidth;requestAnimationFrame(placePill)}});
 document.fonts&&document.fonts.ready.then(placePill);
 screens.slice(1).forEach(sc=>{const b=document.createElement('button');b.type='button';b.className='bk';b.setAttribute('aria-label','Go back');b.onclick=goBack;$('.hd',sc).prepend(b)});
 updateBack();placePill();drawHome();
-if(window.studentCloud){sess='cloud';auth.hidden=true;authOpen=false;enter(screens[0]);
+if(window.studentAccount){
+  acct=window.studentAccount;sess='1';auth.hidden=true;authOpen=false;drawHome();
   if(location.hash==='#code')go(7);else if(location.hash==='#assistant')go(6);
-}else if(localStorage.getItem('sm_session')==='guest'){sess='guest';auth.hidden=true;authOpen=false;drawHome();if(location.hash==='#code')go(7);else if(location.hash==='#assistant')go(6)}
-else{showAuth();resumeStudioSession();}
+}else if(window.studentCloud){
+  sess='cloud';auth.hidden=true;authOpen=false;enter(screens[0]);
+}else{showAuth();}
+document.documentElement.classList.remove('booting');
 if(location.hash==='#task'||location.search.includes('task')){
   if($('#intro')){$('#intro').hidden=true;introActive=false}
   if($('#auth')){$('#auth').hidden=true;authOpen=false}
-  sess=window.studentCloud?'cloud':'guest';try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_session','guest')}catch(e){}
+  sess=window.studentAccount?'1':window.studentCloud?'cloud':'guest';try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_session',sess)}catch(e){}
   go(3);
-} else if (!reduce && !location.hash) {
+} else if (!reduce && !location.hash && !location.search.includes('signed_in') && !location.search.includes('mobile_signed_in')) {
   startIntro();
 }
 </script>

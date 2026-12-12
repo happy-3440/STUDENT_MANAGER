@@ -34,7 +34,7 @@ foreach ($name in 'index.html','start.js','curriculum.js','curriculum.css','phon
 # Add native connection controls to the bundled copy only. Keep the WebView free of server credentials.
 $index = Join-Path $assets 'index.html'
 $html = [IO.File]::ReadAllText($index)
-$html = ReplaceMarkup $html '<button class="lnk" id="aguest"' '<a class="action" href="/connect" style="display:flex;justify-content:center;margin-top:10px">Use connected workspace</a><button class="lnk" id="aguest"'
+$html = ReplaceMarkup $html 'id="googleSignIn" href="/auth/google"' 'id="googleSignIn" href="/connect"'
 $html = ReplaceMarkup $html '<a class="action" id="ghLogin"' '<a class="action" href="/connect">Connect for GitHub</a><a class="action" id="ghLogin"'
 $html = ReplaceMarkup $html '<div id="aiStarters"' '<a class="action" href="/connect?to=ai" style="margin:8px 0">Open connected assistant</a><div id="aiStarters"'
 [IO.File]::WriteAllText($index,$html)

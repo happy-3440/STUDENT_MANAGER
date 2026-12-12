@@ -57,9 +57,11 @@ public final class StudentActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setSupportMultipleWindows(false);
         settings.setUseWideViewPort(true);
+        CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String address) {
+                CookieManager.getInstance().flush();
                 if ((ONLINE + "/?mobile_signed_in=1").equals(address))
                     getPreferences(MODE_PRIVATE).edit().remove("google_nonce").apply();
             }
@@ -247,6 +249,7 @@ public final class StudentActivity extends Activity {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
     @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); web.saveState(state); }
+    @Override protected void onPause() { CookieManager.getInstance().flush(); super.onPause(); }
     @Override protected void onDestroy() {
         if (pendingFile != null) pendingFile.onReceiveValue(null);
         web.destroy();

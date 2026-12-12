@@ -283,24 +283,8 @@ function rememberStudioSession() {
 $('#openOrbit').onclick = rememberStudioSession;
 $('#openClassic').onclick = rememberStudioSession;
 $('#ghLogin').onclick = rememberStudioSession;
-$('#welcomeGitHub').onclick = rememberStudioSession;
 
-async function resumeStudioSession() {
-  const target = location.hash;
-  const returning = target === '#code' || target === '#assistant';
-  const prior = sessionStorage.getItem('sm_studio_return');
-  const config = await services();
-  $('#welcomeGitHub').hidden = !config?.github;
-  if (sess || !authOpen) return;
-  if(config?.student){acct=config.student;sess='1';hideAuth();drawHome();return}
-  githubLogin = config?.githubUser || '';
-  if (returning && prior === '1' && acct && (window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).getItem('sm_access')) sess = '1';
-  else if (githubLogin) sess = 'github';
-  else if (returning && prior === 'guest') sess = 'guest';
-  if (!sess) return;
-  hideAuth();
-  go(target === '#assistant' ? 6 : 7);
-}
+
 async function disconnectGitHub() {
   try {
     await companion('/api/github/logout', {method:'POST'});
