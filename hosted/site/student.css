@@ -226,3 +226,9 @@ nav button[data-i='6'] .ic { color:#a48ae8; }
 #documentViewer img,#documentViewer canvas{display:block;margin:auto;max-width:100%;height:auto}
 #documentViewer img{max-height:100%;object-fit:contain}
 #documentViewer[open]{align-items:stretch;backdrop-filter:none}
+
+@media (pointer:coarse){
+  .keyboard-open #nav{display:none}
+  .keyboard-open .screen{padding-bottom:16px}
+  .keyboard-open .scrim{backdrop-filter:none;-webkit-backdrop-filter:none}
+}

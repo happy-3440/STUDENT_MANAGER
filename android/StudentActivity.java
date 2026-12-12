@@ -236,14 +236,20 @@ public final class StudentActivity extends Activity {
 
     @Override public void onBackPressed() {
         String url = web.getUrl();
-        if (url == null || !isLocal(Uri.parse(url)) || !"/index.html".equals(Uri.parse(url).getPath())) {
-            backOrExit(); return;
+        if (url == null) { backOrExit(); return; }
+        Uri page = Uri.parse(url);
+        boolean online = ONLINE.equals(page.buildUpon().path("").clearQuery().fragment(null).build().toString());
+        if (!online && !isLocal(page)) { backOrExit(); return; }
+        String path = page.getPath();
+        if (!"/".equals(path) && !"/index.html".equals(path)) {
+            web.loadUrl(online ? ONLINE + "/" : "https://" + HOST + "/index.html");
+            return;
         }
-        web.evaluateJavascript("(function(){if(typeof cur==='undefined')return false;" +
-                "if(introActive){document.getElementById('iskip').click();return true}" +
-                "if(authOpen){if(typeof fpStage!=='undefined'&&fpStage){closeForgot();return true}return false}" +
-                "if(cur!==0||document.querySelector('.scrim:not([hidden])')){goBack();return true}return false})()",
-                used -> { if (!"true".equals(used)) backOrExit(); });
+        web.evaluateJavascript("(function(){if(typeof go!=='function'||typeof cur==='undefined')return;" +
+                "if(introActive){document.getElementById('iskip').click();return}" +
+                "if(authOpen)return;" +
+                "if(document.querySelector('.scrim:not([hidden])')){goBack();return}" +
+                "document.activeElement?.blur();stack.length=0;go(0,true);})()",null);
     }
     private void backOrExit() {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();

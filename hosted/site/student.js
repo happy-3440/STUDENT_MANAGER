@@ -241,30 +241,6 @@ function drawLife() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cur === 5) drawLife(); });
 
-let practice = readStudentData('sm_practice', []);
-function drawPractice() {
-  const list = $('#practiceList');
-  list.replaceChildren();
-  if (!practice.length) { list.append(element('p', 'Your first logged problem will appear here.')); return; }
-  for (const entry of practice) {
-    const row = element('div', '', 'routine-row'), details = element('div','');
-    details.append(element('strong',entry.name), element('small', [fmtDate(entry.day),entry.difficulty,entry.outcome].join(' · ')));
-    const remove = action('×', () => {
-      const next = practice.filter(p => p.id !== entry.id);
-      if (saveStudentData('sm_practice', next)) { practice = next; drawPractice(); }
-    });
-    remove.setAttribute('aria-label', 'Remove ' + entry.name);
-    row.append(details,remove); list.append(row);
-  }
-}
-$('#practiceForm').onsubmit = event => {
-  event.preventDefault();
-  const input = $('#problemName'), name = input.value.trim();
-  if (!name) return;
-  const next = [{id:newStudentId(), name, day:keyOf(new Date()), difficulty:$('#difficulty').value, outcome:$('#outcome').value}, ...practice];
-  if (saveStudentData('sm_practice', next)) { practice = next; input.value=''; drawPractice(); }
-};
-
 async function companion(path, options) {
   const response = await fetch(path, {...options, signal:AbortSignal.timeout(45000)});
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Open Student Manager with its local server.');
@@ -294,7 +270,6 @@ async function disconnectGitHub() {
   }
 }
 async function drawCode() {
-  drawPractice();
   const login = $('#ghLogin'), logout = $('#ghLogout'), status = $('#ghStatus');
   login.hidden = true; logout.hidden = true;
   const config = await services();

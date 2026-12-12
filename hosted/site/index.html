@@ -696,7 +696,6 @@ html.booting body::after{content:"Student Manager";position:fixed;inset:0;displa
     <div class="lbl" id="acnote" style="margin:10px 0 0"></div>
     <div class="stack" id="aclist" style="margin-top:14px"></div>
     <button class="btn press" id="acadd" style="width:100%;margin-top:14px">+ Add subject</button>
-    <div class="sub" style="margin-top:14px">Grades use a 10-point scale: 90+ is O (10), 80+ A+ (9), 70+ A (8), 60+ B+ (7), 55+ B (6), 50+ C (5), 40+ P (4). Below 40 is F (0).</div>
   </section>
 
   <section class="screen" id="att" data-accent="#3fd0c9">
@@ -791,7 +790,7 @@ html.booting body::after{content:"Student Manager";position:fixed;inset:0;displa
   </section>
 
   <section class="screen" id="code" data-accent="#73c7e8">
-    <div class="hd"><h1>Code studio</h1><div class="sub">Your coding accounts and practice log</div></div>
+    <div class="hd"><h1>Code studio</h1><div class="sub">Your coding accounts</div></div>
     <article class="orbit-card">
       <div class="orbit-emblem" aria-hidden="true">✳</div>
       <div><h2>Skill Orbit</h2><p>Build your foundation, choose a coding path and track the topics you finish.</p>
@@ -802,10 +801,6 @@ html.booting body::after{content:"Student Manager";position:fixed;inset:0;displa
     </article>
     <div class="code-services"><article class="glass"><h2>GitHub</h2><p id="ghStatus" role="status">Connect your developer profile.</p><a class="action" id="ghLogin" href="/auth/github">Sign in with GitHub</a><button id="ghLogout" class="action" hidden>Disconnect</button></article>
     <article class="glass"><h2>LeetCode</h2><p>Pick a problem to practise.</p><a class="action" href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer">Browse problems ↗</a></article></div>
-    <article class="glass practice"><h2>Practice log</h2><form id="practiceForm">
-    <label class="field">Problem<input id="problemName" maxlength="100" required placeholder="e.g. Two Sum"></label>
-    <div class="toolbar"><select aria-label="Difficulty" id="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select><select aria-label="Outcome" id="outcome"><option>Solved</option><option>Revisit</option></select><button>Log practice</button></div></form>
-    <div id="practiceList"></div></article>
   </section>
 
   <section class="screen" id="ai" data-accent="#b58cff">
@@ -1051,6 +1046,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 // When the keyboard opens and shrinks the screen, bring whatever field
 // you just tapped back into view inside its form, instead of leaving it
 // hidden behind the keyboard or off the top of the screen.
+let restingHeight=innerHeight, viewportWidth=innerWidth;
 let viewportFrame=0,viewportHeight=0,focusTimer=0;
 function focusAfterSheet(selector){
   setTimeout(()=>{
@@ -1062,7 +1058,7 @@ function revealFocusedField(){
   clearTimeout(focusTimer);
   focusTimer=setTimeout(()=>{
     const field=document.activeElement;
-    if(!field?.closest('.sheet') || !field.matches('input,textarea,select'))return;
+    if(!field?.matches('input,textarea,select'))return;
     const bounds=field.getBoundingClientRect(),height=window.visualViewport?.height || innerHeight;
     if(bounds.bottom>height-24 || bounds.top<16)field.scrollIntoView({block:'center',behavior:'auto'});
   },100);
@@ -1075,7 +1071,9 @@ function setVH(){
     if(window.visualViewport?.scale>1.01)return;
     const height=Math.round(window.visualViewport?.height || innerHeight);
     if(height!==viewportHeight){viewportHeight=height;document.documentElement.style.setProperty('--vh',height*.01+'px')}
-    document.documentElement.classList.toggle('keyboard-open',innerHeight-height>120);
+    if(Math.abs(innerWidth-viewportWidth)>50){restingHeight=innerHeight;viewportWidth=innerWidth}
+    if(!document.activeElement?.matches('input,textarea,select'))restingHeight=innerHeight;
+    document.documentElement.classList.toggle('keyboard-open',Math.max(restingHeight,innerHeight)-height>120);
     revealFocusedField();
   });
 }
