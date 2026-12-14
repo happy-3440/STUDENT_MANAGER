@@ -169,7 +169,9 @@ async function saveWorkspace(req,res) {
   let body='';
   for await(const part of req){body+=part.toString();if(Buffer.byteLength(body)>1100000)return json(res,413,{error:'Workspace entry is too large.'});}
   let edit;try{edit=JSON.parse(body);}catch{return json(res,400,{error:'Invalid edit.'});}
-  if(!workspaceKeys.has(edit.key) || ![edit.before,edit.value].every(v=>v===null || typeof v==='string'))return json(res,400,{error:'Invalid workspace field.'});
+  const documentKey=/^docfile-[a-f0-9]{64}-(?:meta|[0-9]{1,2})$/.test(edit.key);
+  if(documentKey && (edit.account!==session.user.id || edit.before!==null || typeof edit.value!=='string' || edit.value.length>500000))return json(res,400,{error:'Invalid document upload.'});
+  if(!(workspaceKeys.has(edit.key)||documentKey) || ![edit.before,edit.value].every(v=>v===null || typeof v==='string'))return json(res,400,{error:'Invalid workspace field.'});
   const answer=await workspaceRequest(session,'rpc/save_student_workspace',{method:'POST',body:JSON.stringify({p_key:edit.key,p_before:edit.before,p_value:edit.value})});
   return json(res,answer.conflict?409:200,answer);
 }
@@ -236,6 +238,14 @@ const server = http.createServer(async (req,res) => {
     if (req.headers.host !== publicHost) return json(res,403,{error:'Open ' + origin + ' to use this app.'});
     const url = new URL(req.url,origin), path = url.pathname;
     req.student=await studentAuth.resolve(req,res,cookies(req));
+    if(path==='/api/documents' && req.method==='GET'){
+      if(expired(req.student))return json(res,401,{error:'Sign in to view your documents.'});
+      const hash=url.searchParams.get('file');
+      if(hash && !/^[a-f0-9]{64}$/.test(hash))return json(res,400,{error:'Invalid file.'});
+      const filter=hash?'docfile-'+hash+'-*':'docfile-*-meta';
+      const rows=await workspaceRequest(req.student,'student_workspace?select=key,value&key=like.'+filter+'&value=not.is.null');
+      return json(res,200,rows);
+    }
     if (path === '/api/workspace' && req.method === 'PATCH') return await saveWorkspace(req,res);
     if (req.method === 'POST') {
       if (req.headers.origin !== origin) return json(res,403,{error:'Use the app to send this request.'});
@@ -313,7 +323,7 @@ const server = http.createServer(async (req,res) => {
         const scope = '<script>(()=>{const storage=window.localStorage,prefix='+prefix+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>storage.getItem(prefix+k),setItem:(k,v)=>storage.setItem(prefix+k,v),removeItem:k=>storage.removeItem(prefix+k)}})})();</script>';
         let sync='';
         try {
-          const rows=await workspaceRequest(session,'student_workspace?select=key,value');
+          const rows=await workspaceRequest(session,'student_workspace?select=key,value&key=not.like.docfile-*');
           const data=Object.fromEntries(rows.map(row=>[row.key,row.value]));
           const bootstrap=JSON.stringify({id:session.user.id,mode:'student',data}).replace(/</g,'\\u003c');
           sync='<script id="cloud-session" type="application/json">'+bootstrap+'</script><script src="/cloud.js"></script>';
