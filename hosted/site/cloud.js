@@ -13,7 +13,7 @@
   }
   const {id,data,mode}=JSON.parse(node.textContent);
   const prefix=mode==='student'?'':'student-cloud:'+encodeURIComponent(id)+':';
-  const serverFields=new Set(['sm_subs','sm_sem','sm_slots','sm_hol','sm_can','sm_marks','sm_tasks','sm_notes','sm_routines','sm_daily','sm_focus','sm_practice','sm_expenses','sm_budgets',
+  const serverFields=new Set(['sm_cards','sm_file_index','sm_subs','sm_sem','sm_slots','sm_hol','sm_can','sm_marks','sm_tasks','sm_notes','sm_routines','sm_daily','sm_focus','sm_practice','sm_expenses','sm_budgets',
     'skill-orbit-paths-v1','skill-orbit-kunal-v2','skill-orbit-python-v1','skill-orbit-python-course-v1','skill-orbit-four-year-journey-v1','skill-orbit-leetcode-profile-v1']);
   const base={...data};
   let busy=false, warning='', conflict=null, timer;
@@ -77,6 +77,14 @@
   }
   if(mode==='student')window.studentSync={id,storage,flush,hasPending:()=>[...serverFields].some(key=>pending(key))};else window.studentCloud={id,storage,flush};
   if(mode==='student'){
+    if(!localStorage.getItem('wallet-cloud-migrated')){
+      const localCards=JSON.parse(localStorage.getItem('sm_cards')||'[]');
+      const cloudCards=JSON.parse(base.sm_cards||'[]');
+      const ids=new Set(cloudCards.map(card=>card.id));
+      const extra=localCards.filter(card=>!ids.has(card.id));
+      if(extra.length&&!pending('sm_cards'))change('sm_cards',JSON.stringify([...cloudCards,...extra]));
+      localStorage.setItem('wallet-cloud-migrated','1');
+    }
     if(!localStorage.getItem('notes-cloud-migrated')){
       try{
         const oldNotes=JSON.parse(localStorage.getItem('sm_notes') || '[]');
@@ -98,6 +106,7 @@
       if(key in base && !pending(key)){if(base[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,base[key]);}
     }
   }
+  addEventListener('pagehide',flush);
   addEventListener('online',flush);
   addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   addEventListener('storage',event=>{if(event.key?.startsWith(prefix+'pending:'))schedule();});

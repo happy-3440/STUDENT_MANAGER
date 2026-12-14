@@ -975,7 +975,7 @@ html.booting body::after{content:"Student Manager";position:fixed;inset:0;displa
           <button class="ab" id="dremovephoto" type="button" style="flex:none" hidden>Remove</button>
         </div>
         <input id="dfile" type="file" accept="image/*,application/pdf" style="display:none">
-        <div class="lbl" id="dfilenote" style="margin-top:8px">Saved on this device. After saving, choose “Save to account” to view a copy on other devices.</div>
+        <div class="lbl" id="dfilenote" style="margin-top:8px">Documents sync automatically when signed in. Guest files stay on this device.</div>
       </div>
       <div class="err" id="derr" role="alert"></div>
       <button class="del-btn-block" id="ddelete" type="button" hidden>🗑️ Delete document</button>
@@ -1666,6 +1666,8 @@ $('#continueGuest').onclick=()=>{
 // account widget (top-right of Home)
 async function signOut(){
   if(window.studentSync){
+    if(docSyncJob)await docSyncJob;
+    if($('#fileStatus').textContent.includes('finish syncing')){showUndoToast('Reconnect to finish saving your documents.');return}
     await window.studentSync.flush();
     if(window.studentSync.hasPending()){showUndoToast('Wait for your changes to sync before signing out.');return}
   }
@@ -1682,7 +1684,7 @@ async function signOut(){
   if(cur!==0)go(0,true);drawHome();showAuth()}
 function drawAcctW(){const w=$('#acw'),m=$('#acmenu');m.hidden=true;w.textContent='';
   if(sess==='cloud'){w.textContent='Cloud account';w.setAttribute('aria-label','Cloud account menu');m.replaceChildren();
-    const note=document.createElement('p');note.textContent='Study progress syncs across devices. Wallet cards stay on this device. Use “Save to account” to back up a document.';
+    const note=document.createElement('p');note.textContent='Study progress syncs across devices. Wallet entries, documents and Skill Orbit progress sync to your student account.';
     const link=document.createElement('a');link.href='/signout-with-chatgpt?return_to=%2F';link.target='_top';link.textContent='Sign out';m.append(note,link);w.onclick=()=>{m.hidden=!m.hidden};return}
   const isGitHub=sess==='github',isUser=sess==='1'&&!!acct,isGuest=sess==='guest';
   if(isUser||isGuest||isGitHub){const av=document.createElement('span');av.className='acav';
@@ -1700,7 +1702,7 @@ document.addEventListener('pointerdown',e=>{const wrap=$('.acwrap');if(wrap&&!wr
 let docs=[],cards=[];
 try{docs=JSON.parse((window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).getItem('sm_docs')||'[]')}catch(e){}
 try{cards=JSON.parse((window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).getItem('sm_cards')||'[]')}catch(e){}
-const persistDocs=()=>{try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_docs',JSON.stringify(docs));return true}catch(e){return false}};
+const persistDocs=()=>{try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_docs',JSON.stringify(docs));queueDocumentSync();return true}catch(e){return false}};
 const persistCards=()=>{try{(window.studentSync?.storage ?? window.studentCloud?.storage ?? localStorage).setItem('sm_cards',JSON.stringify(cards))}catch(e){}};
 const CARD_COLORS=[
   ['k1','Midnight','linear-gradient(135deg,#2a3d6e 0%,#1b2a4a 45%,#0a1020 100%)'],
@@ -1924,11 +1926,6 @@ function drawWallet(){
         button.onclick=()=>label==='View'?showDocument(d):openDoc(d.id);
         actions.append(button);
       }
-      if(window.studentAccount?.id){
-        const upload=document.createElement('button');upload.className='btn';upload.textContent='Save to account';
-        upload.onclick=async()=>{upload.disabled=true;try{await saveAccountFile(d)}catch{$('#fileStatus').textContent='Upload incomplete. Your original is on this device. Tap Save to account to retry.'}finally{upload.disabled=false}};
-        actions.append(upload);
-      }
       c.append(actions);
       dr.append(c);
     });
@@ -1944,27 +1941,76 @@ async function fileHash(text){
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
   return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
 }
-async function saveAccountFile(doc){
-  const text=JSON.stringify(doc),hash=await fileHash(text);
+async function uploadAccountFile(doc,hash){
+  const text=JSON.stringify(doc);
   const put=async(suffix,value)=>{
     const res=await fetch('/api/workspace',{method:'PATCH',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({account:window.studentAccount.id,key:'docfile-'+hash+'-'+suffix,before:null,value})});
-    if(res.status===409 && (await res.json()).current===value)return;
+    if(res.status===409){
+      const {current}=await res.json();
+      if(current===value || (suffix==='meta' && JSON.parse(current)?.parts===JSON.parse(value).parts))return;
+    }
     if(!res.ok)throw Error();
   };
   $('#fileStatus').textContent='Uploading document…';
   const size=400000,parts=Math.ceil(text.length/size);
   for(let i=0;i<parts;i++)await put(i,text.slice(i*size,(i+1)*size));
-  await put('meta',JSON.stringify({name:doc.name,parts}));
-  await listAccountFiles();
-  $('#fileStatus').textContent='Document saved to your account.';
+  await put('meta',JSON.stringify({name:doc.name,parts,managed:true}));
+}
+const fileIndex=()=>JSON.parse(window.studentSync.storage.getItem('sm_file_index')||'{}');
+let docSyncJob=null,docSyncAgain=false;
+function queueDocumentSync(){
+  if(!window.studentSync)return;
+  docSyncAgain=true;
+  if(docSyncJob)return docSyncJob;
+  docSyncJob=(async()=>{
+    while(docSyncAgain){
+      docSyncAgain=false;
+      const known=JSON.parse(localStorage.getItem('synced-doc-hashes')||'{}');
+      const index=fileIndex();
+      for(const doc of docs.slice()){
+        const hash=await fileHash(JSON.stringify(doc));
+        if(known[doc.id]===hash){
+          if(index[doc.id]?.hash!==hash && docs.includes(doc)){
+            docs=docs.filter(item=>item!==doc);
+            localStorage.setItem('sm_docs',JSON.stringify(docs));
+            delete known[doc.id];drawWallet();
+          }
+          continue;
+        }
+        if(index[doc.id] && index[doc.id].hash!==known[doc.id] && index[doc.id].hash!==hash){
+          doc.id=crypto.randomUUID();
+          localStorage.setItem('sm_docs',JSON.stringify(docs));
+          docSyncAgain=true;continue;
+        }
+        await uploadAccountFile(doc,hash);
+        index[doc.id]={name:doc.name,hash};known[doc.id]=hash;
+      }
+      for(const id of Object.keys(known)){
+        if(docs.some(doc=>String(doc.id)===id))continue;
+        if(index[id]?.hash===known[id])delete index[id];
+        delete known[id];
+      }
+      window.studentSync.storage.setItem('sm_file_index',JSON.stringify(index));
+      localStorage.setItem('synced-doc-hashes',JSON.stringify(known));
+      await window.studentSync.flush();
+      await listAccountFiles();
+      $('#fileStatus').textContent='';
+    }
+  })().catch(()=>{$('#fileStatus').textContent='Documents are on this device. Reconnect to finish syncing.'}).finally(()=>{docSyncJob=null});
+  return docSyncJob;
 }
 async function listAccountFiles(){
   const res=await fetch('/api/documents');if(!res.ok)throw Error();
   const rows=await res.json(),container=$('#accountFiles');container.replaceChildren();
-  $('#accountDocs').hidden=!rows.length;
+  const index=fileIndex(),known=JSON.parse(localStorage.getItem('synced-doc-hashes')||'{}');
+  const active=new Set(Object.values(index).map(entry=>entry.hash));
+  $('#accountDocs').hidden=true;
   for(const row of rows){
     const meta=JSON.parse(row.value),hash=row.key.split('-')[1];
+    if(!active.has(hash)&&meta.managed)continue;
+    if(docs.some(d=>known[d.id]===hash))continue;
+    $('#accountDocs').hidden=false;
     const button=document.createElement('button');button.className='btn';button.textContent='View '+meta.name;
     button.onclick=async()=>{
       button.disabled=true;
@@ -1980,7 +2026,7 @@ async function listAccountFiles(){
     container.append(button);
   }
 }
-if(window.studentAccount?.id)listAccountFiles().catch(()=>{$('#fileStatus').textContent='Account documents could not load. Reopen the app to retry.'});
+if(window.studentSync){addEventListener('DOMContentLoaded',queueDocumentSync);addEventListener('online',queueDocumentSync)}
 const viewer=document.createElement('dialog');
 viewer.id='documentViewer';viewer.className='scrim';viewer.hidden=true;
 viewer.setAttribute('aria-labelledby','viewerTitle');

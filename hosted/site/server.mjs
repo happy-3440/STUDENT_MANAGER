@@ -153,7 +153,7 @@ async function account(req, res, path) {
   return json(res,200,{data:{user:session.user}});
 }
 
-const workspaceKeys = new Set(['sm_subs','sm_sem','sm_slots','sm_hol','sm_can','sm_marks','sm_tasks','sm_notes','sm_routines','sm_daily','sm_focus','sm_practice','sm_expenses','sm_budgets',
+const workspaceKeys = new Set(['sm_cards','sm_file_index','sm_subs','sm_sem','sm_slots','sm_hol','sm_can','sm_marks','sm_tasks','sm_notes','sm_routines','sm_daily','sm_focus','sm_practice','sm_expenses','sm_budgets',
  'skill-orbit-paths-v1','skill-orbit-kunal-v2','skill-orbit-python-v1','skill-orbit-python-course-v1','skill-orbit-four-year-journey-v1','skill-orbit-leetcode-profile-v1']);
 async function workspaceRequest(session, path, options = {}) {
   const response = await fetch(new URL('/rest/v1/' + path, process.env.SUPABASE_URL),{
@@ -171,6 +171,7 @@ async function saveWorkspace(req,res) {
   let edit;try{edit=JSON.parse(body);}catch{return json(res,400,{error:'Invalid edit.'});}
   const documentKey=/^docfile-[a-f0-9]{64}-(?:meta|[0-9]{1,2})$/.test(edit.key);
   if(documentKey && (edit.account!==session.user.id || edit.before!==null || typeof edit.value!=='string' || edit.value.length>500000))return json(res,400,{error:'Invalid document upload.'});
+  if(edit.account!==session.user.id)return json(res,403,{error:'Account changed. Reopen the app.'});
   if(!(workspaceKeys.has(edit.key)||documentKey) || ![edit.before,edit.value].every(v=>v===null || typeof v==='string'))return json(res,400,{error:'Invalid workspace field.'});
   const answer=await workspaceRequest(session,'rpc/save_student_workspace',{method:'POST',body:JSON.stringify({p_key:edit.key,p_before:edit.before,p_value:edit.value})});
   return json(res,answer.conflict?409:200,answer);
